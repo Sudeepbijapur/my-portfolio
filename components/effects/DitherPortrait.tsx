@@ -69,8 +69,8 @@ export function DitherPortrait({ caption, modeLabels, modeNames, className }: Di
         if (drawn) canvas.dataset.ready = "";
       });
     } else {
-      const draw = mode === "bayer" ? drawBayer : drawHalftone;
-      draw(canvas, scenes.portrait, width, height, dpr, INK, PAPER);
+      if (mode === "bayer") drawBayer(canvas, scenes.portrait, width, height, INK, PAPER);
+      else drawHalftone(canvas, scenes.portrait, width, height, dpr, INK, PAPER);
       canvas.dataset.ready = "";
     }
     return () => {

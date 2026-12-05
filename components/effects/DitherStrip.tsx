@@ -30,7 +30,7 @@ export function DitherStrip({ className }: { className?: string }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!size || !canvas) return;
-    const { width, height, dpr } = size;
+    const { width, height } = size;
     const rows = Math.ceil(height / CELL);
 
     let time = 0;
@@ -44,7 +44,6 @@ export function DitherStrip({ className }: { className?: string }) {
         canvas,
         width,
         height,
-        dpr,
         CELL,
         (col, row) => {
           const x = (col + 0.5) * CELL;

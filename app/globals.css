@@ -156,20 +156,6 @@
 }
 
 @layer components {
-  /*
-   * Static dot texture for the Phase 2 placeholders (hero field, ticker edge,
-   * cobalt strip). The real dithering engine replaces these in Phases 4–5.
-   */
-  .dot-texture {
-    background-image: radial-gradient(circle, currentColor 1.6px, transparent 1.9px);
-    background-size: 8px 8px;
-  }
-
-  .dot-texture-dense {
-    background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.6px);
-    background-size: 4px 4px;
-  }
-
   /* Ticker: the track holds four runs and moves left by two of them. */
   .ticker-track {
     animation: ticker var(--ticker-duration, 80s) linear infinite;
@@ -257,4 +243,49 @@
     opacity: 1;
     translate: 0 0;
   }
+}
+
+/*
+ * Hero cobalt flash (spec v5.1 D, seen in the recording): click or Enter
+ * turns the hero cobalt with white text and dots and swaps the button
+ * fills. HeroField sets data-flash for the build and hold (0.25s in), then
+ * data-flash-fade while it returns over 0.5s, passing through a pale blue.
+ * These rules sit outside the cascade layers so they override utilities.
+ */
+[data-hero-stage] {
+  --flash-duration: 500ms;
+  transition: background-color var(--flash-duration) var(--ease-raster);
+}
+
+[data-hero-stage][data-flash] {
+  --flash-duration: 250ms;
+  background-color: var(--color-accent);
+}
+
+[data-hero-stage]:is([data-flash], [data-flash-fade]) :is(h1, p, span, a, svg) {
+  transition:
+    color var(--flash-duration) var(--ease-raster),
+    background-color var(--flash-duration) var(--ease-raster),
+    border-color var(--flash-duration) var(--ease-raster);
+}
+
+[data-hero-stage][data-flash] :is(h1, p),
+[data-hero-stage][data-flash] [data-hero-cross] svg {
+  color: var(--color-white);
+}
+
+[data-hero-stage][data-flash] :is([data-hero-rule], .bg-accent) {
+  background-color: var(--color-white);
+}
+
+[data-hero-stage][data-flash] [data-hero-cta="primary"] {
+  border-color: var(--color-white);
+  background-color: var(--color-white);
+  color: var(--color-ink);
+}
+
+[data-hero-stage][data-flash] [data-hero-cta="secondary"] {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-white);
 }

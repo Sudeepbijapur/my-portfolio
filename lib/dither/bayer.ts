@@ -4,7 +4,8 @@
  * a plain grayscale render, all drawn into Canvas 2D ImageData.
  *
  * Scenes are luminance functions in CSS pixels: 0 is black, 1 is white.
- * Canvases are sized in device pixels so cells stay crisp at any pixel ratio.
+ * 1-bit layers hold one canvas pixel per cell and scale up crisply; the
+ * grayscale and halftone renders are sized in device pixels.
  */
 
 export type Scene = (x: number, y: number, width: number, height: number) => number;
@@ -26,12 +27,16 @@ export function packColor(hex: string): number {
 
 export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-/** Size a canvas's backing store to its CSS size times the device pixel ratio. */
+/**
+ * Size a canvas's backing store to its CSS size times the device pixel ratio,
+ * filling its box (this undoes the fixed size and crisp scaling drawCells sets).
+ */
 export function fitCanvas(canvas: HTMLCanvasElement, width: number, height: number, dpr: number) {
   const w = Math.max(1, Math.round(width * dpr));
   const h = Math.max(1, Math.round(height * dpr));
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
+  canvas.style.width = canvas.style.height = canvas.style.imageRendering = "";
   return { w, h };
 }
 
@@ -103,43 +108,44 @@ export async function drawRaw(
 /**
  * Fill a canvas with square cells of `cell` CSS pixels, each either `ink` or
  * `paper`. `value(col, row)` returns true for ink.
+ *
+ * Every cell is one flat square, so the canvas holds one pixel per cell and
+ * is shown at whole cells in CSS pixels with crisp (pixelated) scaling. Cell
+ * edges then land on whole device pixels at any ratio in steps of 0.25, and
+ * the cost doesn't grow with the pixel ratio. The canvas may overhang its
+ * box by up to one cell; the box should clip it.
  */
 export function drawCells(
   canvas: HTMLCanvasElement,
   width: number,
   height: number,
-  dpr: number,
   cell: number,
   value: (col: number, row: number) => boolean,
   ink: number,
   paper: number,
 ) {
-  const { w, h } = fitCanvas(canvas, width, height, dpr);
+  const cols = Math.max(1, Math.ceil(width / cell));
+  const rows = Math.max(1, Math.ceil(height / cell));
+  if (canvas.width !== cols) canvas.width = cols;
+  if (canvas.height !== rows) canvas.height = rows;
+  canvas.style.width = `${cols * cell}px`;
+  canvas.style.height = `${rows * cell}px`;
+  canvas.style.imageRendering = "pixelated";
   const buffer = imageBuffer(canvas);
   if (!buffer) return;
   const { ctx, image, pixels } = buffer;
-  const cols = Math.ceil(width / cell);
-  const rows = Math.ceil(height / cell);
-  const cells = new Uint8Array(cols * rows);
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells[r * cols + c] = value(c, r) ? 1 : 0;
-  // Map each device pixel to its cell; rounding keeps cell edges on whole device pixels.
-  const colOf = new Int32Array(w);
-  for (let x = 0; x < w; x++) colOf[x] = Math.min(cols - 1, Math.floor((x + 0.5) / (cell * dpr)));
-  for (let y = 0; y < h; y++) {
-    const row = Math.min(rows - 1, Math.floor((y + 0.5) / (cell * dpr))) * cols;
-    const offset = y * w;
-    for (let x = 0; x < w; x++) pixels[offset + x] = cells[row + colOf[x]] ? ink : paper;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) pixels[r * cols + c] = value(c, r) ? ink : paper;
   }
   ctx.putImageData(image, 0, 0);
 }
 
-/** Bayer-dithered 1-bit render of a scene. */
+/** Bayer-dithered 1-bit render of a scene (one canvas pixel per cell; see drawCells). */
 export function drawBayer(
   canvas: HTMLCanvasElement,
   scene: Scene,
   width: number,
   height: number,
-  dpr: number,
   ink: string,
   paper: string,
 ) {
@@ -149,7 +155,6 @@ export function drawBayer(
     canvas,
     width,
     height,
-    dpr,
     CELL,
     (c, r) => tone(scene((c + 0.5) * CELL, (r + 0.5) * CELL, width, height)) < bayerThreshold(c, r),
     packColor(ink),

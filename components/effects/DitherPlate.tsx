@@ -50,7 +50,7 @@ export function DitherPlate({ variant, title, className, children }: DitherPlate
     let cancelled = false;
     const bit = bitRef.current;
     // Its own task, so plates that appear together don't draw in one long frame.
-    const bayerTask = setTimeout(() => drawBayer(bit, scene, size.width, size.height, size.dpr, INK, PAPER), 0);
+    const bayerTask = setTimeout(() => drawBayer(bit, scene, size.width, size.height, INK, PAPER), 0);
     const raw = rawRef.current;
     drawRaw(raw, scene, size.width, size.height, size.dpr, () => cancelled).then((drawn) => {
       if (drawn) raw.dataset.ready = "";
