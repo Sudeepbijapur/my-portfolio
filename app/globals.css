@@ -106,7 +106,14 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     scroll-padding-top: var(--topbar-height);
+    /* Keeps the layout still when the open menu locks scrolling. */
+    scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
+  }
+
+  /* Sections focused from script after a menu jump don't need a focus box; controls keep theirs. */
+  [tabindex="-1"]:focus {
+    outline: none;
   }
 
   body {

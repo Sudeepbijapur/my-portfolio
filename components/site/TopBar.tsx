@@ -1,14 +1,18 @@
-import { person } from "@/content/site";
+import { person, sectionLinks } from "@/content/site";
+import { isApproachVisible } from "./Approach";
+import { SiteMenu } from "./SiteMenu";
 
 /**
  * Fixed top bar (spec v5.1 B1): cobalt square, wordmark, role, MENU [ + ].
- * No availability label. The menu itself comes in Phase 6 and is UNVERIFIED
- * against the reference, so the button doesn't open anything yet.
+ * No availability label. The menu lists the section links; Approach is left
+ * out while that section is hidden (its copy is still a draft).
  */
 export function TopBar() {
+  const links = sectionLinks.filter((link) => link.href !== "#approach" || isApproachVisible());
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-hairline bg-paper/95 backdrop-blur-sm">
-      <div className="flex h-(--topbar-height) items-center justify-between px-(--gutter)">
+    <SiteMenu
+      links={links}
+      brand={
         <a href="#top" className="flex items-center gap-3">
           <span aria-hidden className="size-2 bg-accent" />
           <span className="font-brand text-[0.9375rem] font-bold tracking-[-0.005em] uppercase">
@@ -18,15 +22,7 @@ export function TopBar() {
             {person.role}
           </span>
         </a>
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded="false"
-          className="flex h-[1.875rem] items-center gap-3 border border-ink px-3.5 font-display text-label font-medium uppercase transition-colors duration-(--duration-base) ease-raster hover:bg-ink hover:text-white"
-        >
-          Menu <span aria-hidden className="tracking-[0.2em]">[+]</span>
-        </button>
-      </div>
-    </header>
+      }
+    />
   );
 }
