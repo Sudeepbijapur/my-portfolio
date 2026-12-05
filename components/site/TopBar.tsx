@@ -22,7 +22,7 @@ export function TopBar() {
           type="button"
           aria-haspopup="dialog"
           aria-expanded="false"
-          className="flex h-[1.875rem] items-center gap-3 border border-ink px-3.5 font-display text-label font-medium uppercase"
+          className="flex h-[1.875rem] items-center gap-3 border border-ink px-3.5 font-display text-label font-medium uppercase transition-colors duration-(--duration-base) ease-raster hover:bg-ink hover:text-white"
         >
           Menu <span aria-hidden className="tracking-[0.2em]">[+]</span>
         </button>

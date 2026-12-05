@@ -21,7 +21,7 @@ export function Footer() {
           <FooterColumn title="Index">
             {index.map((link) => (
               <li key={link.href}>
-                <a href={link.href}>{link.label}</a>
+                <a href={link.href} className="transition-colors duration-(--duration-fast) hover:text-accent">{link.label}</a>
               </li>
             ))}
           </FooterColumn>
@@ -30,7 +30,7 @@ export function Footer() {
           </FooterColumn>
           <FooterColumn title="Connect">
             <li>
-              <a href={`mailto:${person.email}`}>Email</a>
+              <a href={`mailto:${person.email}`} className="transition-colors duration-(--duration-fast) hover:text-accent">Email</a>
             </li>
           </FooterColumn>
         </div>
@@ -39,11 +39,11 @@ export function Footer() {
           <p>{footer.copyright}</p>
           <ul className="flex gap-3 tablet:justify-center">
             <li>
-              <a href={person.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href={person.github} target="_blank" rel="noopener noreferrer" className="transition-colors duration-(--duration-fast) hover:text-accent">GitHub</a>
             </li>
             <li aria-hidden>·</li>
             <li>
-              <a href={person.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a href={person.linkedin} target="_blank" rel="noopener noreferrer" className="transition-colors duration-(--duration-fast) hover:text-accent">LinkedIn</a>
             </li>
           </ul>
         </div>

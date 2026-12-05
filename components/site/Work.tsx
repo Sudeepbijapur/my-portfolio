@@ -1,5 +1,6 @@
 import { work, type Project } from "@/content/site";
 import { DraftText, isVisible } from "@/lib/draft";
+import { reveal } from "@/lib/reveal";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { AbstractPlate } from "@/components/ui/AbstractPlate";
@@ -16,8 +17,8 @@ export function Work() {
       <Container className="py-16 tablet:py-20 desktop:py-30">
         <SectionHeader id="work" eyebrow={work.eyebrow} title={work.title} lead={work.lead} />
         <ul className="mt-12 grid gap-8 tablet:grid-cols-2">
-          {work.projects.map((project) => (
-            <li key={project.slug}>
+          {work.projects.map((project, i) => (
+            <li key={project.slug} {...reveal((i % 2) * 0.1)}>
               <WorkCard project={project} />
             </li>
           ))}

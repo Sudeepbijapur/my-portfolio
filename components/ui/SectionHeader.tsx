@@ -1,4 +1,5 @@
 import { DraftText, isVisible, type Copy } from "@/lib/draft";
+import { reveal, revealDelay } from "@/lib/reveal";
 import { Eyebrow } from "./Eyebrow";
 
 type SectionHeaderProps = {
@@ -38,7 +39,7 @@ export function SectionHeader({
       ].join(" ")}
     >
       <div>
-        <Eyebrow as={showTitle ? "p" : "h2"} id={showTitle ? undefined : headingId} tone={dark ? "onDark" : "muted"}>
+        <Eyebrow as={showTitle ? "p" : "h2"} id={showTitle ? undefined : headingId} tone={dark ? "onDark" : "muted"} {...reveal()}>
           {eyebrow}
         </Eyebrow>
         {showTitle && (
@@ -46,6 +47,8 @@ export function SectionHeader({
             as="h2"
             id={headingId}
             copy={title}
+            words
+            {...revealDelay(0.08)}
             className={`mt-4 text-title ${dark ? "text-white" : "text-ink"}`}
           />
         )}
@@ -53,12 +56,14 @@ export function SectionHeader({
           as="p"
           copy={lead}
           className={`mt-5 max-w-[45rem] text-lead ${dark ? "text-muted-soft" : "text-muted"}`}
+          {...reveal(0.2)}
         />
       </div>
       <DraftText
         as="p"
         copy={meta}
         className={`font-display text-label uppercase desktop:pb-1.5 ${dark ? "text-accent" : "text-ink/75"}`}
+        {...reveal(0.3)}
       />
     </header>
   );

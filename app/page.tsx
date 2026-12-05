@@ -8,6 +8,7 @@ import { Hero } from "@/components/site/Hero";
 import { Skills } from "@/components/site/Skills";
 import { TopBar } from "@/components/site/TopBar";
 import { Work } from "@/components/site/Work";
+import { RevealObserver } from "@/components/ui/RevealObserver";
 
 /** Homepage in the order from spec v5.1 section B. */
 export default function Home() {
@@ -25,6 +26,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      <RevealObserver />
     </>
   );
 }

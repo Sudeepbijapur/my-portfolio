@@ -83,6 +83,7 @@
   --duration-fast: 200ms;
   --duration-base: 260ms;
   --duration-reveal: 500ms;
+  --duration-accordion: 300ms;
 }
 
 @media (width >= 50.625rem) {
@@ -167,5 +168,93 @@
   .dot-texture-dense {
     background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.6px);
     background-size: 4px 4px;
+  }
+
+  /* Ticker: the track holds four runs and moves left by two of them. */
+  .ticker-track {
+    animation: ticker var(--ticker-duration, 80s) linear infinite;
+  }
+
+  /*
+   * Accordion open and close (spec v5.1 D: 0.3s). Animates the native
+   * <details> content where ::details-content and interpolate-size are
+   * supported; elsewhere the rows open instantly.
+   */
+  .accordion-item {
+    interpolate-size: allow-keywords;
+  }
+  .accordion-item::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size var(--duration-accordion) var(--ease-raster),
+      content-visibility var(--duration-accordion) allow-discrete;
+  }
+  .accordion-item[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
+ * Section reveals (spec v5.1 D): blocks fade in and rise over 0.5s; titles
+ * reveal word by word, 0.4s each and 0.03s apart. RevealObserver adds
+ * data-revealed as each element scrolls into view.
+ *
+ * Content is hidden only when scripts run and motion is allowed, so it
+ * stays visible without JavaScript and under reduced motion. If the
+ * observer hasn't started within 3s (a script failed), everything is shown.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal="block"],
+  [data-reveal="words"] .reveal-word {
+    opacity: 0;
+    translate: 0 1rem;
+    transition:
+      opacity var(--duration-reveal) var(--ease-raster),
+      translate var(--duration-reveal) var(--ease-raster);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+
+  [data-reveal="words"] .reveal-word {
+    display: inline-block;
+    translate: 0 0.45em;
+    transition-duration: 400ms;
+    transition-delay: calc(var(--reveal-delay, 0s) + var(--word, 0) * 30ms);
+  }
+
+  [data-reveal="block"][data-revealed],
+  [data-reveal="words"][data-revealed] .reveal-word {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  :root:not([data-reveal-ready]) [data-reveal="block"],
+  :root:not([data-reveal-ready]) [data-reveal="words"] .reveal-word {
+    animation: reveal-failsafe 0s 3s forwards;
+  }
+}
+
+@keyframes reveal-failsafe {
+  to {
+    opacity: 1;
+    translate: 0 0;
   }
 }

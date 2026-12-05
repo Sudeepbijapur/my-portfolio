@@ -17,8 +17,10 @@ type AccordionProps = {
 };
 
 /**
- * Static accordion built on native <details>, with the first row open.
- * It works without JavaScript; the animated open and close arrives in Phase 3.
+ * Accordion built on native <details>, with the first row open: keyboard
+ * and screen reader support come from the browser, and it works without
+ * JavaScript. Rows open and close over 0.3s where the browser can animate
+ * <details> (globals.css, .accordion-item); elsewhere they open instantly.
  */
 export function Accordion({ rows, variant }: AccordionProps) {
   const boxed = variant === "boxed";
@@ -29,7 +31,7 @@ export function Accordion({ rows, variant }: AccordionProps) {
           key={row.index}
           open={i === 0}
           className={[
-            "group",
+            "accordion-item group transition-colors duration-(--duration-accordion) ease-raster",
             // Boxed: the outer border closes the last row. Ruled: every row ends with a rule.
             i < rows.length - 1 || !boxed ? "border-b border-ink" : "",
             boxed ? "open:bg-white" : "",
@@ -54,21 +56,30 @@ export function Accordion({ rows, variant }: AccordionProps) {
   );
 }
 
-/** Open: cobalt diamond with a white ×. Closed: outlined square with +. */
+/**
+ * Open: cobalt diamond with a white ×. Closed: outlined square with +.
+ * The two states cross-fade, with the square turning into the diamond.
+ */
 function AccordionIcon() {
+  const swap = "transition-[opacity,rotate,scale] duration-(--duration-accordion) ease-raster";
   return (
     <span aria-hidden className="relative mr-1 grid size-8 place-items-center">
       {/* Closed: outlined square with + */}
-      <span className="absolute grid size-5.5 place-items-center border border-ink bg-white group-open:hidden">
+      <span
+        className={`${swap} absolute grid size-5.5 place-items-center border border-ink bg-white group-open:scale-75 group-open:rotate-45 group-open:opacity-0`}
+      >
         <svg viewBox="0 0 10 10" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M5 0v10M0 5h10" />
         </svg>
       </span>
       {/* Open: cobalt diamond with a white × */}
-      <span className="absolute hidden size-[1.375rem] rotate-45 bg-accent group-open:block" />
-      <svg viewBox="0 0 10 10" className="absolute hidden size-2.5 text-white group-open:block" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M1 1l8 8M9 1l-8 8" />
-      </svg>
+      <span
+        className={`${swap} absolute grid size-[1.375rem] scale-75 place-items-center bg-accent opacity-0 group-open:scale-100 group-open:rotate-45 group-open:opacity-100`}
+      >
+        <svg viewBox="0 0 10 10" className="size-2.5 -rotate-45 text-white" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M1 1l8 8M9 1l-8 8" />
+        </svg>
+      </span>
     </span>
   );
 }

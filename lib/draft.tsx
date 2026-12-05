@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ElementType } from "react";
+import { Fragment, type ComponentPropsWithoutRef, type CSSProperties, type ElementType } from "react";
 
 /**
  * Copy waiting for approval. Spec v5.1, section A: DRAFT copy has
@@ -27,6 +27,11 @@ export function isVisible(copy: Copy | undefined): copy is Copy {
 type DraftTextProps<T extends ElementType> = {
   as?: T;
   copy: Copy | undefined;
+  /**
+   * Reveal the text word by word (see globals.css). A number offsets the
+   * stagger, for headings split over several lines.
+   */
+  words?: boolean | number;
 } & Omit<ComponentPropsWithoutRef<T>, "children">;
 
 /**
@@ -37,13 +42,45 @@ type DraftTextProps<T extends ElementType> = {
 export function DraftText<T extends ElementType = "span">({
   as,
   copy,
+  words,
   ...props
 }: DraftTextProps<T>) {
   if (!isVisible(copy)) return null;
   const Component = as ?? "span";
+  const split = words !== undefined && words !== false;
   return (
-    <Component data-draft={copy.approved ? undefined : ""} {...props}>
-      {copy.text}
+    <Component
+      data-draft={copy.approved ? undefined : ""}
+      data-reveal={split ? "words" : undefined}
+      {...props}
+    >
+      {split ? <RevealWords text={copy.text} start={typeof words === "number" ? words : 0} /> : copy.text}
     </Component>
+  );
+}
+
+/** Number of words in a piece of copy, for offsetting the next line's stagger. */
+export const wordCount = (copy: Copy) => copy.text.split(/\s+/).filter(Boolean).length;
+
+/**
+ * Text split into words for the word-by-word reveal. Screen readers get the
+ * whole text once; the animated words are hidden from them.
+ */
+export function RevealWords({ text, start = 0 }: { text: string; start?: number }) {
+  const parts = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {parts.map((word, i) => (
+          <Fragment key={i}>
+            {i > 0 && " "}
+            <span className="reveal-word" style={{ "--word": start + i } as CSSProperties}>
+              {word}
+            </span>
+          </Fragment>
+        ))}
+      </span>
+    </>
   );
 }

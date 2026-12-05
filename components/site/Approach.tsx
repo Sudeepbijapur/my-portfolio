@@ -1,5 +1,7 @@
 import { approach } from "@/content/site";
 import { DraftText, isVisible } from "@/lib/draft";
+import { reveal } from "@/lib/reveal";
+import { PointerBar } from "@/components/ui/PointerBar";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -9,8 +11,7 @@ export const isApproachVisible = () => isVisible(approach.title);
 
 /**
  * 04 · Approach (spec v5.1 B8): dark section, header with a cobalt meta label,
- * three cards. The cobalt bar rests on column 1; following the pointer
- * arrives in Phase 3.
+ * three cards. The cobalt bar rests on column 1 and follows the pointer.
  */
 export function Approach() {
   if (!isApproachVisible()) return null;
@@ -25,12 +26,15 @@ export function Approach() {
           lead={approach.lead}
           meta={approach.meta}
         />
-        <ol className="relative mt-13 grid border border-white/10 desktop:grid-cols-3">
-          {/* Cobalt indicator on the top edge of column 1. */}
-          <span aria-hidden className="absolute -top-px left-0 hidden h-[3px] w-1/3 bg-accent desktop:block" />
+        <PointerBar
+          columns={approach.steps.length}
+          className="mt-13 grid border border-white/10 desktop:grid-cols-3"
+        >
           {approach.steps.map((step, i) => (
             <li
               key={step.title.text}
+              data-column={i}
+              {...reveal(i * 0.1)}
               className={[
                 "bg-dark-card p-6",
                 i > 0 ? "border-t border-white/10 desktop:border-t-0 desktop:border-l" : "",
@@ -49,7 +53,7 @@ export function Approach() {
               </ul>
             </li>
           ))}
-        </ol>
+        </PointerBar>
       </Container>
     </Section>
   );
