@@ -3,7 +3,7 @@ import { DraftText, isVisible } from "@/lib/draft";
 import { reveal } from "@/lib/reveal";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
-import { AbstractPlate } from "@/components/ui/AbstractPlate";
+import { DitherPlate } from "@/components/effects/DitherPlate";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Tag } from "@/components/ui/Tag";
 
@@ -31,8 +31,8 @@ export function Work() {
 function WorkCard({ project }: { project: Project }) {
   const showCategory = isVisible(project.category);
   return (
-    <article className="group flex h-full flex-col border border-ink bg-paper">
-      <AbstractPlate variant={project.plate} className="aspect-video border-b border-ink">
+    <article className="group flex h-full flex-col border border-ink bg-paper transition-transform duration-(--duration-base) ease-raster hover:-translate-y-[3px]">
+      <DitherPlate variant={project.plate} title={project.title} className="aspect-video border-b border-ink">
         <Tag className="absolute top-3.5 left-3.5">
           {project.index}
           {isVisible(project.tag) && (
@@ -42,9 +42,7 @@ function WorkCard({ project }: { project: Project }) {
             </>
           )}
         </Tag>
-        {/* Becomes the FULL 1-BIT toggle button in Phase 4. */}
-        <Tag className="absolute right-3.5 bottom-3.5">Full 1-Bit</Tag>
-      </AbstractPlate>
+      </DitherPlate>
 
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-baseline justify-between gap-6">

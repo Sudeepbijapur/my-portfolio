@@ -3,14 +3,13 @@ import { DraftText, isVisible } from "@/lib/draft";
 import { reveal, revealDelay } from "@/lib/reveal";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
-import { AbstractPlate } from "@/components/ui/AbstractPlate";
+import { DitherPortrait } from "@/components/effects/DitherPortrait";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { Tag } from "@/components/ui/Tag";
 
 /**
  * 01 · About (spec v5.1 B5): the abstract portrait on the left (about 434px
  * wide on desktop); eyebrow, title, gray lead and large statement on the right.
- * The portrait lens and click cycle arrive in Phase 4.
+ * The portrait is the dithered abstract render with the lens and click cycle.
  */
 export function About() {
   const showTitle = isVisible(about.title);
@@ -18,15 +17,12 @@ export function About() {
     <Section id="about" tone="paper" rule={false} aria-labelledby="about-heading">
       <Container className="grid gap-12 py-16 tablet:py-20 desktop:grid-cols-[434px_minmax(0,1fr)] desktop:items-center desktop:gap-x-[3.6875rem] desktop:py-30">
         <div {...reveal()}>
-          <AbstractPlate variant="portrait" corners={false} className="aspect-[4/5] w-full max-w-[434px] border border-ink/10">
-            <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2">
-              <Tag variant="boxed" className="border-0">{about.portraitCaption}</Tag>
-              <Tag variant="ink">
-                <span aria-hidden className="size-1.5 bg-white/40" />
-                {about.portraitMode}
-              </Tag>
-            </div>
-          </AbstractPlate>
+          <DitherPortrait
+            caption={about.portraitCaption}
+            modeLabels={about.portraitModes}
+            modeNames={about.portraitModeNames}
+            className="aspect-[4/5] w-full max-w-[434px] border border-ink/10"
+          />
         </div>
 
         <div>

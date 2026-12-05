@@ -48,7 +48,18 @@ export const about = {
     "I work with Python, Django, Django REST Framework, React.js, and MySQL, with hands-on experience in OCR-based document processing, enterprise integrations, and cloud deployment using AWS, Docker, Terraform, and GitHub Actions.",
   ),
   portraitCaption: "Abstract · Portrait",
-  portraitMode: "1-Bit Bayer · Click",
+  /** Right-hand caption for each rendering mode; clicking the portrait cycles them. */
+  portraitModes: {
+    bayer: "1-Bit Bayer · Click",
+    halftone: "Halftone · Click",
+    raw: "Raw · Click",
+  },
+  /** How each mode is announced to screen readers. */
+  portraitModeNames: {
+    bayer: "1-bit Bayer dithering",
+    halftone: "halftone dots",
+    raw: "plain grayscale",
+  },
 };
 
 export type PlateVariant = "bands" | "rings" | "grid" | "diagonal";
