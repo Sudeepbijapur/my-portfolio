@@ -139,7 +139,7 @@ export function DitherPlate({ variant, title, className, children }: DitherPlate
       <canvas
         ref={rawRef}
         aria-hidden
-        className="absolute inset-0 size-full opacity-0 transition-opacity duration-(--duration-reveal) data-ready:opacity-100"
+        className="absolute inset-0 size-full opacity-0 transition-opacity duration-(--duration-reveal) ease-raster data-ready:opacity-100"
       />
       <canvas
         ref={bitRef}
@@ -170,7 +170,7 @@ export function DitherPlate({ variant, title, className, children }: DitherPlate
         <span
           key={pos}
           aria-hidden
-          className={`absolute ${pos} size-1.5 bg-ink transition-colors group-hover:bg-accent`}
+          className={`absolute ${pos} size-1.5 bg-ink transition-colors duration-(--duration-base) ease-raster group-hover:bg-accent group-has-focus-visible:bg-accent`}
         />
       ))}
 
@@ -180,7 +180,7 @@ export function DitherPlate({ variant, title, className, children }: DitherPlate
         type="button"
         aria-pressed={full}
         onClick={toggle}
-        className="absolute right-3.5 bottom-3.5 inline-flex cursor-pointer items-center border border-ink bg-white px-2.5 py-1.5 font-display text-micro font-semibold text-ink uppercase transition-colors duration-(--duration-fast) hover:bg-ink hover:text-white aria-pressed:bg-ink aria-pressed:text-white"
+        className="absolute right-3.5 bottom-3.5 inline-flex cursor-pointer items-center border border-ink bg-white px-2.5 py-1.5 font-display text-micro font-semibold text-ink uppercase transition-colors duration-(--duration-fast) ease-raster hover:bg-ink hover:text-white aria-pressed:bg-ink aria-pressed:text-white"
       >
         Full 1-Bit<span className="sr-only">: {title}</span>
       </button>

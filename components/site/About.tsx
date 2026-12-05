@@ -30,7 +30,7 @@ export function About() {
             {about.eyebrow}
           </Eyebrow>
           {showTitle && (
-            <DraftText as="h2" id="about-heading" copy={about.title} words className="mt-4 text-title" {...revealDelay(0.15)} />
+            <DraftText as="h2" id="about-heading" copy={about.title} words className="mt-4 text-title" {...revealDelay(0.18)} />
           )}
           <DraftText as="p" copy={about.lead} className="mt-5 max-w-[42rem] text-lead text-muted" {...reveal(0.3)} />
           <DraftText as="p" copy={about.statement} className="mt-5 max-w-[42rem] font-display text-statement font-medium" {...reveal(0.4)} />

@@ -84,6 +84,8 @@
   --duration-base: 260ms;
   --duration-reveal: 500ms;
   --duration-accordion: 300ms;
+  /* Approach bar slide (seen at about 0.25–0.5s). */
+  --duration-slide: 420ms;
 }
 
 @media (width >= 50.625rem) {
@@ -262,7 +264,12 @@
   background-color: var(--color-accent);
 }
 
-[data-hero-stage]:is([data-flash], [data-flash-fade]) :is(h1, p, span, a, svg) {
+/*
+ * Only the elements whose own colours change get the flash transition; text
+ * inside them follows by inheritance. Leaving other spans alone keeps their
+ * own transitions (word reveals, the button label slide) intact mid-flash.
+ */
+[data-hero-stage]:is([data-flash], [data-flash-fade]) :is(h1, p, a, svg, [data-hero-rule], .bg-accent) {
   transition:
     color var(--flash-duration) var(--ease-raster),
     background-color var(--flash-duration) var(--ease-raster),

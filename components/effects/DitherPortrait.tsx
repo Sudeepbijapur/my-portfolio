@@ -151,7 +151,7 @@ export function DitherPortrait({ caption, modeLabels, modeNames, className }: Di
         <canvas
           ref={baseRef}
           aria-hidden
-          className="absolute inset-0 size-full opacity-0 transition-opacity duration-(--duration-reveal) data-ready:opacity-100"
+          className="absolute inset-0 size-full opacity-0 transition-opacity duration-(--duration-reveal) ease-raster data-ready:opacity-100"
         />
         <canvas
           ref={rawRef}

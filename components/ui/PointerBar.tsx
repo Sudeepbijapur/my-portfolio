@@ -34,7 +34,7 @@ export function PointerBar({ columns, className, children }: PointerBarProps) {
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-px left-0 z-10 hidden h-[3px] bg-accent transition-transform duration-[420ms] ease-raster desktop:block"
+        className="pointer-events-none absolute -top-px left-0 z-10 hidden h-[3px] bg-accent transition-transform duration-(--duration-slide) ease-raster desktop:block"
         style={{ width: `${100 / columns}%`, transform: `translateX(${active * 100}%)` }}
       />
       {children}

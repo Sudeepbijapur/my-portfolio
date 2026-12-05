@@ -70,6 +70,9 @@ export function HeroField({ edge, children }: HeroFieldProps) {
     const canvas = canvasRef.current;
     if (!size || !canvas) return;
     const renderer = new HeroFieldRenderer(canvas, size.width, size.height);
+    const markReady = () => {
+      if (!canvas.hasAttribute("data-ready")) canvas.setAttribute("data-ready", "");
+    };
     const compact = window.innerWidth < COMPACT_BELOW;
     let time = 0;
     let scale = 1;
@@ -99,6 +102,7 @@ export function HeroField({ edge, children }: HeroFieldProps) {
 
     if (reduced || !inView) {
       renderer.render({ ...frame(performance.now()), pointer: null, ripple: 0, flash: 0 });
+      markReady();
       return;
     }
 
@@ -130,6 +134,7 @@ export function HeroField({ edge, children }: HeroFieldProps) {
       ripple.current = pointer.current ? Math.min(1, ripple.current + dt * 3) : ripple.current * Math.pow(0.9, steps);
 
       renderer.render(frame(now));
+      markReady();
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -252,7 +257,12 @@ export function HeroField({ edge, children }: HeroFieldProps) {
         onKeyDown={onKeyDown}
         className="absolute inset-0 overflow-hidden focus-visible:outline-offset-[-4px]"
       >
-        <canvas ref={canvasRef} aria-hidden className="absolute top-0 left-0 [image-rendering:pixelated]" />
+        {/* Fades in on its first frame, in step with the hero's reveal. */}
+        <canvas
+          ref={canvasRef}
+          aria-hidden
+          className="absolute top-0 left-0 opacity-0 transition-opacity duration-(--duration-reveal) ease-raster [image-rendering:pixelated] data-ready:opacity-100"
+        />
       </div>
 
       {/* Thin "+" crosshair that replaces the cursor over the field. */}
