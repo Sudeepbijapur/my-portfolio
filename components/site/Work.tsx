@@ -1,0 +1,77 @@
+import { work, type Project } from "@/content/site";
+import { DraftText, isVisible } from "@/lib/draft";
+import { Container } from "@/components/layout/Container";
+import { Section } from "@/components/layout/Section";
+import { AbstractPlate } from "@/components/ui/AbstractPlate";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Tag } from "@/components/ui/Tag";
+
+/**
+ * 02 · Selected Work (spec v5.1 B6): header, then four cards in two columns.
+ * No detail pages yet; only the academic project links out.
+ */
+export function Work() {
+  return (
+    <Section id="work" tone="paper" aria-labelledby="work-heading">
+      <Container className="py-16 tablet:py-20 desktop:py-30">
+        <SectionHeader id="work" eyebrow={work.eyebrow} title={work.title} lead={work.lead} />
+        <ul className="mt-12 grid gap-8 tablet:grid-cols-2">
+          {work.projects.map((project) => (
+            <li key={project.slug}>
+              <WorkCard project={project} />
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </Section>
+  );
+}
+
+function WorkCard({ project }: { project: Project }) {
+  const showCategory = isVisible(project.category);
+  return (
+    <article className="group flex h-full flex-col border border-ink bg-paper">
+      <AbstractPlate variant={project.plate} className="aspect-video border-b border-ink">
+        <Tag className="absolute top-3.5 left-3.5">
+          {project.index}
+          {isVisible(project.tag) && (
+            <>
+              <span aria-hidden>·</span>
+              <DraftText copy={project.tag} />
+            </>
+          )}
+        </Tag>
+        {/* Becomes the FULL 1-BIT toggle button in Phase 4. */}
+        <Tag className="absolute right-3.5 bottom-3.5">Full 1-Bit</Tag>
+      </AbstractPlate>
+
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-baseline justify-between gap-6">
+          <h3 className="text-heading">{project.title}</h3>
+          <span className="shrink-0 font-display text-label text-ink/75 uppercase">{project.timeline}</span>
+        </div>
+        <DraftText as="p" copy={project.summary} className="mt-3 text-card text-muted" />
+
+        <div className="mt-auto pt-6">
+          <div className="flex min-h-[2.125rem] items-center justify-between gap-4 border-t border-hairline pt-4">
+            {showCategory ? (
+              <DraftText copy={project.category} className="font-display text-label text-muted uppercase" />
+            ) : (
+              <span />
+            )}
+            {project.link && (
+              <a
+                href={project.link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-display text-label font-medium text-accent uppercase"
+              >
+                {project.link.label}
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}

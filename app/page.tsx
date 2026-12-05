@@ -1,26 +1,30 @@
-import { Container } from "@/components/layout/Container";
-import { Section } from "@/components/layout/Section";
+import { About } from "@/components/site/About";
+import { Approach } from "@/components/site/Approach";
+import { CobaltStrip } from "@/components/site/CobaltStrip";
+import { Contact } from "@/components/site/Contact";
+import { Experience } from "@/components/site/Experience";
+import { Footer } from "@/components/site/Footer";
+import { Hero } from "@/components/site/Hero";
+import { Skills } from "@/components/site/Skills";
+import { TopBar } from "@/components/site/TopBar";
+import { Work } from "@/components/site/Work";
 
-/**
- * Temporary Phase 1 page for checking the base layout and design tokens.
- * Phase 2 replaces it with the real sections.
- * It shows only facts from the resume (name and title), no draft copy.
- */
+/** Homepage in the order from spec v5.1 section B. */
 export default function Home() {
   return (
-    <main id="main">
-      <Section tone="surface" rule={false}>
-        <Container className="py-24 desktop:py-30">
-          <p className="flex items-center gap-2.5 font-display text-label font-medium uppercase">
-            <span aria-hidden className="size-2 bg-accent" />
-            Sudeep Bijapur · Software Engineer
-          </p>
-          <h1 className="mt-10 font-display text-[clamp(2.75rem,7vw,var(--text-display))] leading-(--text-display--line-height) tracking-(--text-display--letter-spacing)">
-            Sudeep Bijapur
-          </h1>
-          <p className="mt-6 max-w-[34rem] text-lead text-muted">Software Engineer · Bangalore, Karnataka</p>
-        </Container>
-      </Section>
-    </main>
+    <>
+      <TopBar />
+      <main id="main" className="pt-(--topbar-height)">
+        <Hero />
+        <About />
+        <Work />
+        <Skills />
+        <Approach />
+        <Experience />
+        <CobaltStrip />
+        <Contact />
+      </main>
+      <Footer />
+    </>
   );
 }

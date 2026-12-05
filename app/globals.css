@@ -37,19 +37,21 @@
   --text-title: 3.25rem;
   --text-title--line-height: 1.02;
   --text-title--letter-spacing: -0.025em;
-  --text-statement: 1.875rem;
-  --text-statement--line-height: 1.2;
-  --text-statement--letter-spacing: -0.02em;
+  --text-statement: 1.625rem;
+  --text-statement--line-height: 1.15;
+  --text-statement--letter-spacing: -0.015em;
   --text-heading: 1.75rem;
   --text-heading--line-height: 1.15;
   --text-heading--letter-spacing: -0.02em;
   --text-email: 1.5rem;
   --text-email--line-height: 1.2;
   --text-email--letter-spacing: -0.01em;
-  --text-lead: 1.3125rem;
-  --text-lead--line-height: 1.55;
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.5;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.6;
+  --text-card: 1rem;
+  --text-card--line-height: 1.5;
   --text-small: 0.9375rem;
   --text-small--line-height: 1.5;
   --text-label: 0.8125rem;
@@ -140,5 +142,30 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/*
+ * Draft copy markers. The data-draft attribute is rendered only when drafts are
+ * visible (next dev, or SHOW_DRAFTS=1), so these outlines never reach production.
+ */
+[data-draft] {
+  outline: 1px dashed rgb(0 71 255 / 0.55);
+  outline-offset: 3px;
+}
+
+@layer components {
+  /*
+   * Static dot texture for the Phase 2 placeholders (hero field, ticker edge,
+   * cobalt strip). The real dithering engine replaces these in Phases 4–5.
+   */
+  .dot-texture {
+    background-image: radial-gradient(circle, currentColor 1.6px, transparent 1.9px);
+    background-size: 8px 8px;
+  }
+
+  .dot-texture-dense {
+    background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.6px);
+    background-size: 4px 4px;
   }
 }
