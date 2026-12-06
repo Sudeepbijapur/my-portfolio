@@ -198,7 +198,7 @@
 }
 
 @layer components {
-  /* Ticker: the track holds four runs and moves left by two of them. */
+  /* Ticker: the track holds two runs and moves left by one of them. */
   .ticker-track {
     animation: ticker var(--ticker-duration, 80s) linear infinite;
   }

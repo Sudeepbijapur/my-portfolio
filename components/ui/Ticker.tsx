@@ -7,9 +7,10 @@ const PIXELS_PER_SECOND = 30;
 
 /**
  * Endless left-scrolling band (spec v5.1 D, "Ticker"). The children are one
- * run of <li> items; the track holds four runs and moves left by half its width,
- * so the loop is seamless on screens up to about twice the run's width.
- * The duration is set from the measured width to keep the speed constant.
+ * run of <li> items; the track holds two runs and moves left by one run, so
+ * the loop is seamless while a run is at least as wide as the screen (the
+ * 21-skill run is about 3,700px). The duration is set from the measured width
+ * to keep the speed constant, so a longer run loops more slowly, not faster.
  *
  * Only the first run is exposed to assistive technology. The band pauses
  * while hovered, and stays still under reduced motion.
@@ -33,7 +34,7 @@ export function Ticker({ children, className }: { children: ReactNode; className
   return (
     <div className={["group/ticker overflow-hidden", className].filter(Boolean).join(" ")}>
       <div ref={trackRef} className="ticker-track flex w-max group-hover/ticker:[animation-play-state:paused]">
-        {[0, 1, 2, 3].map((run) => (
+        {[0, 1].map((run) => (
           <ul key={run} aria-hidden={run > 0 || undefined} className="flex shrink-0">
             {children}
           </ul>
