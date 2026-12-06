@@ -2,12 +2,11 @@ import { hero, person } from "@/content/site";
 import { DraftText, isVisible, RevealWords, wordCount } from "@/lib/draft";
 import { reveal, revealDelay } from "@/lib/reveal";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Ticker } from "@/components/ui/Ticker";
 import { HeroField } from "@/components/effects/HeroField";
 
 /**
- * Hero (spec v5.1 B2–B4): surface background, eyebrow, H1, lead, two square
+ * Hero (spec v5.1 B2–B4): surface background, H1, lead, two square
  * buttons, the interactive 1-bit field (HeroField) with its dithered edge
  * into the left-scrolling ticker. The heading reveals word by word on load.
  */
@@ -32,11 +31,8 @@ export function Hero() {
           padding, so the height is unchanged. The field's torus sits behind the content and adds no height.
         */}
         <div className="relative flex flex-col px-(--gutter) pt-12 pb-16 tablet:pb-12 desktop:min-h-[45.5rem] desktop:pt-[3.25rem] desktop:pb-20">
-          <div {...reveal()}>
-            <Eyebrow tone="strong">{hero.eyebrow}</Eyebrow>
-          </div>
-
-          <h1 id="hero-heading" className="mt-10 text-[2.625rem] leading-(--text-display--line-height) tracking-(--text-display--letter-spacing) tablet:mt-14 tablet:text-[3.75rem] desktop:text-display">
+          {/* No eyebrow: the name and role are in the top bar. The top margin adds the eyebrow's 15px line, so the headline stays where it was. */}
+          <h1 id="hero-heading" className="mt-[3.4375rem] text-[2.625rem] leading-(--text-display--line-height) tracking-(--text-display--letter-spacing) tablet:mt-[4.4375rem] tablet:text-[3.75rem] desktop:text-display">
             {headline.length > 0 ? (
               headline.map((line, i) => (
                 <DraftText

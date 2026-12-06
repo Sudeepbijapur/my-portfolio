@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import { footer, person, sectionLinks } from "@/content/site";
-import { DraftText } from "@/lib/draft";
 import { Container } from "@/components/layout/Container";
 import { isApproachVisible } from "./Approach";
 
 /**
- * Footer (spec v5.1 B12): four columns (wordmark and tagline, INDEX,
+ * Footer (spec v5.1 B12): four columns (name as a signature, INDEX,
  * LOCATION, CONNECT), a rule, then © on the left and the socials centered.
  */
 export function Footer() {
@@ -14,10 +13,7 @@ export function Footer() {
     <footer className="border-t border-ink bg-paper">
       <Container className="pt-16 pb-8 desktop:pt-24">
         <div className="grid gap-10 tablet:grid-cols-2 desktop:grid-cols-4">
-          <div>
-            <p className="font-display text-heading uppercase">{person.name}</p>
-            <DraftText as="p" copy={footer.tagline} className="mt-3 max-w-[16rem] text-card text-muted" />
-          </div>
+          <p className="font-display text-heading uppercase">{person.name}</p>
           <FooterColumn title="Index">
             {index.map((link) => (
               <li key={link.href}>

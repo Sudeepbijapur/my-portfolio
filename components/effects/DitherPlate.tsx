@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import type { PlateVariant } from "@/content/site";
-import { drawBayer, drawRaw } from "@/lib/dither/bayer";
-import { scenes } from "@/lib/dither/scenes";
+import type { ProjectPhoto } from "@/content/site";
+import { drawPhotoBayer, drawPhotoRaw, loadImage } from "@/lib/dither/photo";
 import { useCanvasSize, useReducedMotion } from "./hooks";
 import { LensMotion } from "./lensMotion";
 
@@ -13,7 +12,7 @@ const INK = "#111111";
 const PAPER = "#f7f7f5";
 
 type DitherPlateProps = {
-  variant: PlateVariant;
+  photo: ProjectPhoto;
   /** Project title, used in the toggle's accessible name. */
   title: string;
   className?: string;
@@ -24,14 +23,14 @@ type DitherPlateProps = {
 /**
  * Project card plate (spec v5.1 D: card loupe, FULL 1-BIT toggle, corners).
  *
- * The abstract grayscale render sits underneath a 1-bit Bayer copy of itself.
+ * The grayscale project photo sits underneath a 1-bit Bayer copy of itself.
  * The copy is clipped to a circle: a 78px loupe with a cobalt ring and
  * crosshair that follows a mouse or pen, so the area under the cursor shows
  * dithered. FULL 1-BIT grows the circle to cover the whole plate. Both
  * renders are drawn once per size, so moving the loupe only updates a
  * clip-path. Under reduced motion the loupe follows without easing.
  */
-export function DitherPlate({ variant, title, className, children }: DitherPlateProps) {
+export function DitherPlate({ photo, title, className, children }: DitherPlateProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const rawRef = useRef<HTMLCanvasElement>(null);
   const bitRef = useRef<HTMLCanvasElement>(null);
@@ -42,24 +41,32 @@ export function DitherPlate({ variant, title, className, children }: DitherPlate
   const size = useCanvasSize(rootRef);
   const reduced = useReducedMotion();
 
-  // Draw both renders whenever the size or pixel ratio changes. The 1-bit
-  // copy is quick; the grayscale render is computed in slices and fades in.
+  // Draw both renders once the photo has loaded, and again whenever the size
+  // or pixel ratio changes. The photo fades in when it's ready.
+  const { src, focusX = 0.5, focusY = 0.5 } = photo;
   useEffect(() => {
     if (!size || !rawRef.current || !bitRef.current) return;
-    const scene = scenes[variant];
     let cancelled = false;
-    const bit = bitRef.current;
-    // Its own task, so plates that appear together don't draw in one long frame.
-    const bayerTask = setTimeout(() => drawBayer(bit, scene, size.width, size.height, INK, PAPER), 0);
+    let bayerTask: ReturnType<typeof setTimeout> | undefined;
     const raw = rawRef.current;
-    drawRaw(raw, scene, size.width, size.height, size.dpr, () => cancelled).then((drawn) => {
-      if (drawn) raw.dataset.ready = "";
-    });
+    const bit = bitRef.current;
+    const focus = { x: focusX, y: focusY };
+    loadImage(src).then(
+      (image) => {
+        if (cancelled) return;
+        drawPhotoRaw(raw, image, size.width, size.height, size.dpr, focus);
+        raw.dataset.ready = "";
+        // Its own task, so plates that appear together don't draw in one long frame.
+        bayerTask = setTimeout(() => drawPhotoBayer(bit, image, size.width, size.height, focus, INK, PAPER), 0);
+      },
+      // A photo that fails to load leaves the plain plate background.
+      () => {},
+    );
     return () => {
       cancelled = true;
       clearTimeout(bayerTask);
     };
-  }, [size, variant]);
+  }, [size, src, focusX, focusY]);
 
   useEffect(() => {
     const lens = new LensMotion((x, y, r) => {

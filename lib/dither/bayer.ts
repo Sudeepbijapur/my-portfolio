@@ -140,6 +140,9 @@ export function drawCells(
   ctx.putImageData(image, 0, 0);
 }
 
+/** A little extra contrast before thresholding keeps mid-tones from turning into an even checkerboard. */
+export const bayerTone = (l: number) => clamp01((l - 0.5) * 1.15 + 0.5);
+
 /** Bayer-dithered 1-bit render of a scene (one canvas pixel per cell; see drawCells). */
 export function drawBayer(
   canvas: HTMLCanvasElement,
@@ -149,14 +152,12 @@ export function drawBayer(
   ink: string,
   paper: string,
 ) {
-  // A little extra contrast keeps mid-tones from turning into an even checkerboard.
-  const tone = (l: number) => clamp01((l - 0.5) * 1.15 + 0.5);
   drawCells(
     canvas,
     width,
     height,
     CELL,
-    (c, r) => tone(scene((c + 0.5) * CELL, (r + 0.5) * CELL, width, height)) < bayerThreshold(c, r),
+    (c, r) => bayerTone(scene((c + 0.5) * CELL, (r + 0.5) * CELL, width, height)) < bayerThreshold(c, r),
     packColor(ink),
     packColor(paper),
   );

@@ -1,11 +1,10 @@
-import type { PlateVariant } from "@/content/site";
 import { clamp01, type Scene } from "./bayer";
 
 /*
- * Abstract grayscale renders (spec v5.1, decision D1), drawn procedurally so
- * the dithering can sample them. They carry over the compositions of the
- * Phase 2 CSS plates, with soft lighting added so the 1-bit versions have a
- * full range of tones. No photos or project assets are used.
+ * Abstract grayscale renders, drawn procedurally so the dithering can sample
+ * them, with soft lighting so the 1-bit versions have a full range of tones.
+ * Only the About portrait uses one now; the project cards use photos
+ * (lib/dither/photo).
  */
 
 const smooth = (e0: number, e1: number, x: number) => {
@@ -13,57 +12,10 @@ const smooth = (e0: number, e1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const mod = (a: number, n: number) => ((a % n) + n) % n;
-
-/** Antialiased stripe coverage: 1 inside the first `width` px of every `period`. */
-const stripe = (p: number, period: number, width: number) => {
-  const m = mod(p, period);
-  return clamp01(Math.min(m + 0.5, width + 0.5 - m));
-};
 
 /** Soft light falling off from (cx, cy), with radii relative to the plate. */
 const glow = (x: number, y: number, w: number, h: number, cx: number, cy: number, rx: number, ry: number) =>
   1 - smooth(0, 1, Math.hypot((x - cx * w) / (rx * w), (y - cy * h) / (ry * h)));
-
-/** Rows of a scanned document under a light from the top right. */
-const bands: Scene = (x, y, w, h) => {
-  let l = mix(0.7, 0.88, smooth(0.27 * w - 1, 0.27 * w + 1, x));
-  const inBlock = smooth(0.28 * w, 0.28 * w + 1, x) * (1 - smooth(0.9 * w - 1, 0.9 * w, x));
-  const inRows = smooth(0.32 * h, 0.32 * h + 1, y) * (1 - smooth(0.86 * h - 1, 0.86 * h, y));
-  l = mix(l, 0.42, stripe(y - 0.32 * h, 18, 6) * inBlock * inRows);
-  l = mix(l, 0.14, clamp01(1.6 - Math.abs(y - 0.22 * h)));
-  l += 0.22 * glow(x, y, w, h, 0.78, 0.2, 0.9, 1.1);
-  l -= 0.26 * smooth(0.2, 1, Math.hypot(x / w - 0.05, y / h - 1.05));
-  return l;
-};
-
-/** Concentric rings around an off-centre point. */
-const rings: Scene = (x, y, w, h) => {
-  const cx = 0.62 * w;
-  const cy = 0.46 * h;
-  const d = Math.hypot(x - cx, y - cy);
-  const reach = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
-  let l = mix(0.95, 0.55, smooth(0.25 * reach, 0.85 * reach, d));
-  l = mix(l, 0.12, stripe(d, 22, 3));
-  l += 0.2 * glow(x, y, w, h, 0.3, 0.75, 0.6, 0.7);
-  return l;
-};
-
-/** A grid of blocks, like stacked records, lit from the top left. */
-const grid: Scene = (x, y, w, h) => {
-  let l = mix(0.95, 0.5, clamp01((x / w + y / h) / 2));
-  l = mix(l, 0.08, 0.85 * Math.max(stripe(x, 48, 2), stripe(y, 48, 2)));
-  l += 0.18 * glow(x, y, w, h, 0.2, 0.15, 0.8, 0.9);
-  return l;
-};
-
-/** Diagonal strips, like a seating layout seen at an angle. */
-const diagonal: Scene = (x, y, w, h) => {
-  let l = mix(0.9, 0.22, stripe((x + y) / Math.SQRT2, 40, 14));
-  l -= 0.3 * smooth(0.1, 1.1, Math.hypot(x / w - 0.1, y / h - 0.05));
-  l += 0.22 * glow(x, y, w, h, 0.85, 0.85, 0.8, 0.9);
-  return l;
-};
 
 /** Light direction for the portrait sphere (normalised): from the upper left, toward the viewer. */
 const LIGHT = (() => {
@@ -99,4 +51,4 @@ const portrait: Scene = (x, y, w, h) => {
   return l;
 };
 
-export const scenes: Record<PlateVariant | "portrait", Scene> = { bands, rings, grid, diagonal, portrait };
+export const scenes: Record<"portrait", Scene> = { portrait };

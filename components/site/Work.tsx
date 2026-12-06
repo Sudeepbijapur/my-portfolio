@@ -32,7 +32,7 @@ function WorkCard({ project }: { project: Project }) {
   const showCategory = isVisible(project.category);
   return (
     <article className="group flex h-full flex-col border border-ink bg-paper transition-transform duration-(--duration-base) ease-raster hover:-translate-y-[3px] has-focus-visible:-translate-y-[3px]">
-      <DitherPlate variant={project.plate} title={project.title} className="aspect-video border-b border-ink desktop:aspect-[656/320]">
+      <DitherPlate photo={project.photo} title={project.title} className="aspect-video border-b border-ink desktop:aspect-[656/320]">
         <Tag className="absolute top-3.5 left-3.5">
           {project.index}
           {isVisible(project.tag) && (

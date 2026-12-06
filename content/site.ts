@@ -18,7 +18,6 @@ export const person = {
 } as const;
 
 export const hero = {
-  eyebrow: `${person.name} · ${person.role}`,
   /** Lines of the H1. If it isn't visible, the H1 falls back to the name. */
   headline: [
     approved("Building Reliable"),
@@ -43,7 +42,7 @@ export const about = {
   eyebrow: "01 · About",
   title: approved("Production Software, End to End."),
   lead: approved(
-    "I'm a Software Engineer at InVibes in Bangalore, building and maintaining production applications across backend and full-stack environments.",
+    "At InVibes in Bangalore, I build and maintain production applications, from enterprise document processing to claim settlement and digital health.",
   ),
   statement: approved(
     "I work with Python, Django, Django REST Framework, React.js, and MySQL, with hands-on experience in OCR-based document processing, enterprise integrations, and cloud deployment using AWS, Docker, Terraform, and GitHub Actions.",
@@ -63,7 +62,12 @@ export const about = {
   },
 };
 
-export type PlateVariant = "bands" | "rings" | "grid" | "diagonal";
+/**
+ * Grayscale project photo in public/images/projects, cropped to fill the
+ * plate. focusX/focusY anchor the crop (0 to 1, default 0.5). Sources and
+ * licences are listed in public/images/projects/CREDITS.md.
+ */
+export type ProjectPhoto = { src: string; focusX?: number; focusY?: number };
 
 export type Project = {
   slug: string;
@@ -77,7 +81,7 @@ export type Project = {
   category: Copy;
   /** Resume tech stack. Kept for later phases; the reference cards don't show it. */
   stack: readonly string[];
-  plate: PlateVariant;
+  photo: ProjectPhoto;
   link?: { label: string; href: string };
 };
 
@@ -102,7 +106,7 @@ export const work = {
         "Python", "Django", "Django REST Framework", "React.js", "MySQL", "OCR",
         "Docker", "AWS EC2", "Terraform", "GitHub Actions", "SAP",
       ],
-      plate: "bands",
+      photo: { src: "/images/projects/mukand-sap.jpg", focusY: 0.7 },
     },
     {
       slug: "healthnexus-digital-health-platform",
@@ -111,14 +115,14 @@ export const work = {
       title: "HealthNexus — Digital Health Platform",
       timeline: "Current",
       summary: approved(
-        "React.js interfaces for patient and healthcare-facility workflows in the ABDM ecosystem, including ABHA registration, health-record access, consent-based data exchange, HIP/HIU interfaces, and HMIS-related work.",
+        "Healthcare workflows developed in an ABDM sandbox (mimic) environment, with React.js interfaces for patients and healthcare facilities: ABHA registration, health-record access, consent-based data exchange, HIP/HIU interfaces, and HMIS-related work.",
       ),
       category: approved("Frontend · Healthcare"),
       stack: [
         "React.js", "JavaScript", "HTML", "CSS", "REST APIs", "Git", "GitHub",
         "Docker", "AWS", "Terraform", "GitHub Actions", "CI/CD",
       ],
-      plate: "rings",
+      photo: { src: "/images/projects/healthnexus.jpg" },
     },
     {
       slug: "mcss-claim-settlement-system",
@@ -131,7 +135,7 @@ export const work = {
       ),
       category: approved("Maintenance · Cloud Ops"),
       stack: ["Python", "PHP", "CodeIgniter 4", "MySQL", "AWS EC2", "Linux/Ubuntu"],
-      plate: "grid",
+      photo: { src: "/images/projects/mcss.jpg" },
     },
     {
       slug: "exam-hall-allotment",
@@ -144,7 +148,7 @@ export const work = {
       ),
       category: approved("Web Application"),
       stack: ["HTML5", "CSS3", "JavaScript", "Git & GitHub"],
-      plate: "diagonal",
+      photo: { src: "/images/projects/exam-hall.jpg", focusY: 0.65 },
       link: {
         label: "View on GitHub →",
         href: "https://github.com/Sudeepbijapur/Automation-of-Exam-Hall-Allotment-and-Seating-Arrangement",
@@ -172,7 +176,7 @@ export const skills = {
       title: "Backend & APIs",
       meta: "Python · Django · DRF · REST APIs · MySQL",
       body: approved(
-        "Backend services and REST APIs built with Python, Django, and Django REST Framework, backed by MySQL.",
+        "Services and APIs for document-processing and enterprise workflows.",
       ),
     },
     {
@@ -180,21 +184,21 @@ export const skills = {
       title: "Frontend",
       meta: "React.js · JavaScript · HTML · CSS",
       body: approved(
-        "React.js interfaces for business and healthcare workflows, integrated with existing backend APIs.",
+        "Interfaces for business and healthcare workflows, connected to existing backend APIs.",
       ),
     },
     {
       index: "03",
       title: "AI & Document Processing",
       meta: "OCR · Document Extraction · LLMs · RAG",
-      body: approved("OCR-based document extraction for invoice-processing workflows."),
+      body: approved("Invoice extraction for automated document-processing workflows."),
     },
     {
       index: "04",
       title: "Cloud & DevOps",
       meta: "AWS · Docker · Terraform · GitHub Actions · CI/CD",
       body: approved(
-        "Docker containers deployed on AWS EC2, infrastructure provisioned with Terraform, and CI/CD with GitHub Actions.",
+        "Containerized deployments, infrastructure as code, and automated release pipelines.",
       ),
     },
   ] satisfies AccordionItem[],
@@ -213,7 +217,7 @@ export const approach = {
       eyebrow: approved("01 · Build"),
       title: approved("Backend & Interfaces"),
       body: approved(
-        "Developing backend services and REST APIs with Python, Django, and Django REST Framework, alongside React.js interfaces for business workflows.",
+        "Turning business workflows into backend services, APIs, and the interfaces people use, with the data models underneath.",
       ),
       points: [
         approved("REST API development"),
@@ -225,11 +229,11 @@ export const approach = {
       eyebrow: approved("02 · Integrate"),
       title: approved("Connect the Workflow"),
       body: approved(
-        "Integrating OCR-based document extraction, enterprise and healthcare-ecosystem workflows, authentication, and role-based access into existing systems.",
+        "Connecting new features to the systems around them: document extraction, enterprise and healthcare platforms, and access control.",
       ),
       points: [
         approved("OCR document extraction"),
-        approved("SAP and ABDM integrations"),
+        approved("SAP workflows and ABDM sandbox integration"),
         approved("Authentication and role-based access"),
       ],
     },
@@ -237,7 +241,7 @@ export const approach = {
       eyebrow: approved("03 · Deploy"),
       title: approved("Ship & Support"),
       body: approved(
-        "Containerizing with Docker, provisioning infrastructure with Terraform, deploying on AWS EC2, automating CI/CD with GitHub Actions, and troubleshooting production issues.",
+        "Packaging, provisioning, and releasing applications through automated pipelines, then keeping them running in production.",
       ),
       points: [
         approved("Docker and AWS EC2"),
@@ -294,10 +298,8 @@ export const contact = {
 };
 
 export const footer = {
-  tagline: approved(
-    "Software engineer building backend, full-stack, and cloud applications.",
-  ),
-  copyright: `© 2026 ${person.name}`,
+  /** Year only: the name is already the footer's signature just above. */
+  copyright: "",
 };
 
 /** Section anchors used by the footer index (and the menu later). */
