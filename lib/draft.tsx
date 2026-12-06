@@ -9,8 +9,11 @@ export type Copy = {
   approved: boolean;
 };
 
-/** Mark copy as a draft. Change `approved` to true once it's been approved. */
+/** Mark copy as a draft. Switch it to approved() once it's been approved. */
 export const draft = (text: string): Copy => ({ text, approved: false });
+
+/** Copy that has been approved for the public site. */
+export const approved = (text: string): Copy => ({ text, approved: true });
 
 /**
  * Drafts are visible in `next dev`. In a production build they're hidden

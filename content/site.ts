@@ -1,10 +1,11 @@
-import { draft, type Copy } from "@/lib/draft";
+import { approved, type Copy } from "@/lib/draft";
 
 /*
  * All homepage content, following spec v5.1 section E.
  * Facts come from the resume (and the user's own decisions, for HMIS).
- * Wording that hasn't been approved is wrapped in draft(), so it stays out of
- * production builds.
+ * Wording is wrapped in approved() (all approved by the user on 2026-12-06).
+ * New wording that still needs approval goes in draft() from lib/draft, which
+ * keeps it out of production builds.
  */
 
 export const person = {
@@ -20,31 +21,31 @@ export const hero = {
   eyebrow: `${person.name} · ${person.role}`,
   /** Lines of the H1. If it isn't visible, the H1 falls back to the name. */
   headline: [
-    draft("Building Reliable"),
-    draft("Full-Stack & Cloud"),
-    draft("Applications."),
+    approved("Building Reliable"),
+    approved("Full-Stack & Cloud"),
+    approved("Applications."),
   ],
-  lead: draft(
+  lead: approved(
     "I'm Sudeep, a software engineer designing, developing, and deploying production applications across backend and full-stack environments.",
   ),
   primaryCta: { label: "View Work ↓", href: "#work" },
   secondaryCta: { label: "Get in Touch →", href: "#contact" },
   ticker: [
-    draft("Backend Engineering"),
-    draft("REST APIs"),
-    draft("React.js"),
-    draft("OCR & Document Processing"),
-    draft("Cloud & DevOps"),
+    approved("Backend Engineering"),
+    approved("REST APIs"),
+    approved("React.js"),
+    approved("OCR & Document Processing"),
+    approved("Cloud & DevOps"),
   ],
 };
 
 export const about = {
   eyebrow: "01 · About",
-  title: draft("Production Software, End to End."),
-  lead: draft(
+  title: approved("Production Software, End to End."),
+  lead: approved(
     "I'm a Software Engineer at InVibes in Bangalore, building and maintaining production applications across backend and full-stack environments.",
   ),
-  statement: draft(
+  statement: approved(
     "I work with Python, Django, Django REST Framework, React.js, and MySQL, with hands-on experience in OCR-based document processing, enterprise integrations, and cloud deployment using AWS, Docker, Terraform, and GitHub Actions.",
   ),
   portraitCaption: "Abstract · Portrait",
@@ -82,21 +83,21 @@ export type Project = {
 
 export const work = {
   eyebrow: "02 · Selected Work",
-  title: draft("Selected Work."),
-  lead: draft(
+  title: approved("Selected Work."),
+  lead: approved(
     "Production applications and an academic project, from backend services and document processing to frontend workflows.",
   ),
   projects: [
     {
       slug: "mukand-sap-automation-portal",
       index: "01",
-      tag: draft("Backend & OCR"),
+      tag: approved("Backend & OCR"),
       title: "Mukand SAP Automation Portal",
       timeline: "Feb–Aug 2026",
-      summary: draft(
+      summary: approved(
         "Backend services and REST APIs for document-processing and enterprise workflows, with OCR-based invoice extraction, React.js features, and Docker/AWS EC2 deployment using Terraform and GitHub Actions.",
       ),
-      category: draft("Backend · Document Processing"),
+      category: approved("Backend · Document Processing"),
       stack: [
         "Python", "Django", "Django REST Framework", "React.js", "MySQL", "OCR",
         "Docker", "AWS EC2", "Terraform", "GitHub Actions", "SAP",
@@ -106,13 +107,13 @@ export const work = {
     {
       slug: "healthnexus-digital-health-platform",
       index: "02",
-      tag: draft("Healthcare UI"),
+      tag: approved("Healthcare UI"),
       title: "HealthNexus — Digital Health Platform",
       timeline: "Current",
-      summary: draft(
+      summary: approved(
         "React.js interfaces for patient and healthcare-facility workflows in the ABDM ecosystem, including ABHA registration, health-record access, consent-based data exchange, HIP/HIU interfaces, and HMIS-related work.",
       ),
-      category: draft("Frontend · Healthcare"),
+      category: approved("Frontend · Healthcare"),
       stack: [
         "React.js", "JavaScript", "HTML", "CSS", "REST APIs", "Git", "GitHub",
         "Docker", "AWS", "Terraform", "GitHub Actions", "CI/CD",
@@ -122,26 +123,26 @@ export const work = {
     {
       slug: "mcss-claim-settlement-system",
       index: "03",
-      tag: draft("Production Support"),
+      tag: approved("Production Support"),
       title: "MCSS — Claim Settlement System",
       timeline: "Current",
-      summary: draft(
+      summary: approved(
         "Maintaining and enhancing a production claim-settlement application built with PHP and CodeIgniter 4, including AWS EC2 deployment, troubleshooting, and MySQL data management.",
       ),
-      category: draft("Maintenance · Cloud Ops"),
+      category: approved("Maintenance · Cloud Ops"),
       stack: ["Python", "PHP", "CodeIgniter 4", "MySQL", "AWS EC2", "Linux/Ubuntu"],
       plate: "grid",
     },
     {
       slug: "exam-hall-allotment",
       index: "04",
-      tag: draft("Academic"),
+      tag: approved("Academic"),
       title: "Automation of Exam Hall Allotment and Seating Arrangement",
       timeline: "Academic",
-      summary: draft(
+      summary: approved(
         "A web-based system that automates exam hall allotment and student seating, with student and hall management, automatic seating generation, and seating-detail search.",
       ),
-      category: draft("Web Application"),
+      category: approved("Web Application"),
       stack: ["HTML5", "CSS3", "JavaScript", "Git & GitHub"],
       plate: "diagonal",
       link: {
@@ -161,8 +162,8 @@ export type AccordionItem = {
 
 export const skills = {
   eyebrow: "03 · Skills & Stack",
-  title: draft("What I Work With."),
-  lead: draft(
+  title: approved("What I Work With."),
+  lead: approved(
     "The languages, frameworks, and tools I use across backend, frontend, and cloud work.",
   ),
   items: [
@@ -170,7 +171,7 @@ export const skills = {
       index: "01",
       title: "Backend & APIs",
       meta: "Python · Django · DRF · REST APIs · MySQL",
-      body: draft(
+      body: approved(
         "Backend services and REST APIs built with Python, Django, and Django REST Framework, backed by MySQL.",
       ),
     },
@@ -178,7 +179,7 @@ export const skills = {
       index: "02",
       title: "Frontend",
       meta: "React.js · JavaScript · HTML · CSS",
-      body: draft(
+      body: approved(
         "React.js interfaces for business and healthcare workflows, integrated with existing backend APIs.",
       ),
     },
@@ -186,13 +187,13 @@ export const skills = {
       index: "03",
       title: "AI & Document Processing",
       meta: "OCR · Document Extraction · LLMs · RAG",
-      body: draft("OCR-based document extraction for invoice-processing workflows."),
+      body: approved("OCR-based document extraction for invoice-processing workflows."),
     },
     {
       index: "04",
       title: "Cloud & DevOps",
       meta: "AWS · Docker · Terraform · GitHub Actions · CI/CD",
-      body: draft(
+      body: approved(
         "Docker containers deployed on AWS EC2, infrastructure provisioned with Terraform, and CI/CD with GitHub Actions.",
       ),
     },
@@ -202,46 +203,46 @@ export const skills = {
 
 export const approach = {
   eyebrow: "04 · Approach",
-  title: draft("How I Work."),
-  lead: draft(
+  title: approved("How I Work."),
+  lead: approved(
     "Three stages that run through my projects, from writing services to running them in production.",
   ),
-  meta: draft("Build · Integrate · Deploy"),
+  meta: approved("Build · Integrate · Deploy"),
   steps: [
     {
-      eyebrow: draft("01 · Build"),
-      title: draft("Backend & Interfaces"),
-      body: draft(
+      eyebrow: approved("01 · Build"),
+      title: approved("Backend & Interfaces"),
+      body: approved(
         "Developing backend services and REST APIs with Python, Django, and Django REST Framework, alongside React.js interfaces for business workflows.",
       ),
       points: [
-        draft("REST API development"),
-        draft("React.js features"),
-        draft("MySQL data management"),
+        approved("REST API development"),
+        approved("React.js features"),
+        approved("MySQL data management"),
       ],
     },
     {
-      eyebrow: draft("02 · Integrate"),
-      title: draft("Connect the Workflow"),
-      body: draft(
+      eyebrow: approved("02 · Integrate"),
+      title: approved("Connect the Workflow"),
+      body: approved(
         "Integrating OCR-based document extraction, enterprise and healthcare-ecosystem workflows, authentication, and role-based access into existing systems.",
       ),
       points: [
-        draft("OCR document extraction"),
-        draft("SAP and ABDM integrations"),
-        draft("Authentication and role-based access"),
+        approved("OCR document extraction"),
+        approved("SAP and ABDM integrations"),
+        approved("Authentication and role-based access"),
       ],
     },
     {
-      eyebrow: draft("03 · Deploy"),
-      title: draft("Ship & Support"),
-      body: draft(
+      eyebrow: approved("03 · Deploy"),
+      title: approved("Ship & Support"),
+      body: approved(
         "Containerizing with Docker, provisioning infrastructure with Terraform, deploying on AWS EC2, automating CI/CD with GitHub Actions, and troubleshooting production issues.",
       ),
       points: [
-        draft("Docker and AWS EC2"),
-        draft("Terraform and GitHub Actions"),
-        draft("Production troubleshooting"),
+        approved("Docker and AWS EC2"),
+        approved("Terraform and GitHub Actions"),
+        approved("Production troubleshooting"),
       ],
     },
   ],
@@ -249,8 +250,8 @@ export const approach = {
 
 export const experience = {
   eyebrow: "05 · Experience",
-  title: draft("Experience & Education."),
-  lead: draft("Software engineering roles at InVibes and my Computer Science degree."),
+  title: approved("Experience & Education."),
+  lead: approved("Software engineering roles at InVibes and my Computer Science degree."),
   items: [
     {
       index: "01",
@@ -279,8 +280,8 @@ export const experience = {
 
 export const contact = {
   tag: "Bangalore · Karnataka",
-  title: draft("Let's Work Together."),
-  lead: draft(
+  title: approved("Let's Work Together."),
+  lead: approved(
     "Reach me by email for software engineering opportunities and collaborations.",
   ),
   inboxLabel: "Direct Inbox",
@@ -293,7 +294,7 @@ export const contact = {
 };
 
 export const footer = {
-  tagline: draft(
+  tagline: approved(
     "Software engineer building backend, full-stack, and cloud applications.",
   ),
   copyright: `© 2026 ${person.name}`,

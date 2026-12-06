@@ -20,11 +20,20 @@ const archivo = Archivo({
   subsets: ["latin"],
 });
 
+const title = "Sudeep Bijapur — Software Engineer";
+// Copied word for word from the summary on the resume.
+const description =
+  "Software Engineer with hands-on experience designing, developing, and deploying production applications across backend and fullstack environments.";
+
+// Icons come from app/favicon.ico, app/icon.svg and app/apple-icon.png (file conventions).
+// Add metadataBase once the site has its own domain, before adding social preview images.
 export const metadata: Metadata = {
-  title: "Sudeep Bijapur — Software Engineer",
-  // Copied word for word from the summary on the resume.
-  description:
-    "Software Engineer with hands-on experience designing, developing, and deploying production applications across backend and fullstack environments.",
+  title,
+  description,
+  applicationName: "Sudeep Bijapur",
+  authors: [{ name: "Sudeep Bijapur", url: "https://github.com/Sudeepbijapur" }],
+  openGraph: { type: "website", title, description, siteName: "Sudeep Bijapur", locale: "en_US" },
+  twitter: { card: "summary", title, description },
 };
 
 export const viewport: Viewport = {
