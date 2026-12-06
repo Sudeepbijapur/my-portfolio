@@ -45,7 +45,8 @@ function WorkCard({ project }: { project: Project }) {
       </DitherPlate>
 
       <div className="flex flex-1 flex-col p-6">
-        <div className="flex items-baseline justify-between gap-6">
+        {/* Phones: the timeline sits above the title, so the title gets the full card width. */}
+        <div className="flex flex-col-reverse gap-2 tablet:flex-row tablet:items-baseline tablet:justify-between tablet:gap-6">
           <h3 className="text-heading">{project.title}</h3>
           <span className="shrink-0 font-display text-label text-ink/75 uppercase">{project.timeline}</span>
         </div>

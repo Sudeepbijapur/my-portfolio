@@ -28,6 +28,8 @@ const FLASH_HOLD_END = 1000;
 const FLASH_END = 1500;
 /** Below the tablet breakpoint (810px) the field uses the compact layout. */
 const COMPACT_BELOW = 810;
+/** From 810px up to the desktop breakpoint (1200px) the torus is narrower and further right. */
+const TABLET_BELOW = 1200;
 
 type HeroFieldProps = {
   /** Dither the bottom edge into the black ticker below. */
@@ -74,6 +76,7 @@ export function HeroField({ edge, children }: HeroFieldProps) {
       if (!canvas.hasAttribute("data-ready")) canvas.setAttribute("data-ready", "");
     };
     const compact = window.innerWidth < COMPACT_BELOW;
+    const tablet = !compact && window.innerWidth < TABLET_BELOW;
     let time = 0;
     let scale = 1;
 
@@ -97,6 +100,7 @@ export function HeroField({ edge, children }: HeroFieldProps) {
         flash,
         edge,
         compact,
+        tablet,
       };
     };
 

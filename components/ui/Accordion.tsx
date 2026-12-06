@@ -37,23 +37,31 @@ export function Accordion({ rows, variant }: AccordionProps) {
             boxed ? "open:bg-white" : "",
           ].join(" ")}
         >
-          <summary className="grid cursor-pointer list-none grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 px-2.5 py-6 desktop:py-7 [&::-webkit-details-marker]:hidden">
+          <summary className="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 px-2.5 tablet:grid-cols-[2.75rem_minmax(0,1fr)_auto] py-6 desktop:py-7 [&::-webkit-details-marker]:hidden">
             <span className="font-display text-label text-ink/70">{row.index}</span>
             <span>
-              <span className="block font-display text-heading">{row.title}</span>
+              <span className="block font-display text-heading text-balance">{row.title}</span>
               <span className="mt-1.5 block font-display text-label font-medium tracking-[0.02em] text-ink/80 normal-case">
-                {row.meta}
+                {keepSeparators(row.meta)}
               </span>
             </span>
             <AccordionIcon />
           </summary>
           {row.content && (
-            <div className="pr-14 pb-7 pl-[3.875rem] text-body text-muted">{row.content}</div>
+            <div className="pr-4 pb-7 pl-[3.375rem] text-body text-muted tablet:pr-14 tablet:pl-[3.875rem]">{row.content}</div>
           )}
         </details>
       ))}
     </div>
   );
+}
+
+/**
+ * Keeps each " · " separator on the line before the item that follows it, so a
+ * wrapped list never starts a line with a dot.
+ */
+function keepSeparators(text: string) {
+  return text.replaceAll(" · ", " · ");
 }
 
 /**

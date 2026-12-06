@@ -32,7 +32,7 @@ export function Contact() {
               <p className="font-display text-label text-ink/75 uppercase">{contact.inboxLabel}</p>
               <a
                 href={`mailto:${person.email}`}
-                className="mt-1.5 inline-block font-display text-email break-all underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-(--duration-fast) ease-raster hover:decoration-accent"
+                className="mt-1.5 inline-block font-display text-[clamp(1.0625rem,5vw,var(--text-email))] leading-(--text-email--line-height) tracking-(--text-email--letter-spacing) [overflow-wrap:anywhere] underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-(--duration-fast) ease-raster hover:decoration-accent"
               >
                 {person.email}
               </a>

@@ -31,6 +31,12 @@ export type HeroFieldState = {
   edge: boolean;
   /** Phone layout: a smaller, all-gray torus in the bottom-right corner, clear of the text. */
   compact: boolean;
+  /**
+   * Tablet layout (810–1199px): the headline spans more of the width, so the
+   * torus is narrower and further right and the wave field starts later,
+   * keeping the text readable. Desktop is unchanged.
+   */
+  tablet: boolean;
 };
 
 /** Height of the dithered edge, in CSS pixels. */
@@ -107,8 +113,8 @@ export class HeroFieldRenderer {
     tones.fill(TONE_NONE);
 
     // Wave field and edge, cell by cell.
-    const fadeStart = s.compact ? -1 : 0.42 * width;
-    const fadeEnd = s.compact ? 0 : 0.66 * width;
+    const fadeStart = s.compact ? -1 : (s.tablet ? 0.52 : 0.42) * width;
+    const fadeEnd = s.compact ? 0 : (s.tablet ? 0.74 : 0.66) * width;
     const density = s.compact ? 0.4 : 1;
     const rippleRadius = 0.16 * Math.max(width, height);
     const px = s.pointer?.x ?? -1e6;
@@ -158,9 +164,11 @@ export class HeroFieldRenderer {
   private drawTorus(s: HeroFieldState, width: number, height: number, px: number, py: number, rippleRadius: number) {
     const { cols, rows, tones } = this;
     // Phones: smaller, in the bottom-right corner, clear of the text.
-    const cx = (s.compact ? 0.88 : 0.72) * width;
+    const cx = (s.compact ? 0.88 : s.tablet ? 0.78 : 0.72) * width;
     const cy = (s.compact ? 0.9 : 0.5) * height;
-    const base = s.compact ? Math.min(width * 0.3, height * 0.18) : Math.min(width * 0.25, height * 0.38);
+    const base = s.compact
+      ? Math.min(width * 0.3, height * 0.18)
+      : Math.min(width * (s.tablet ? 0.19 : 0.25), height * 0.38);
     const major = base * s.scale;
     const minor = base * 0.3 * s.scale;
     const focal = base * 4;

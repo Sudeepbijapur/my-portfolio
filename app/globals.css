@@ -133,6 +133,12 @@
     font-weight: 500;
   }
 
+  /* Avoids a lone last word when a title wraps (narrow screens); one-line titles are unchanged. */
+  h2,
+  h3 {
+    text-wrap: pretty;
+  }
+
   ::selection {
     background-color: var(--color-accent);
     color: var(--color-white);
@@ -269,6 +275,17 @@
 [data-hero-stage][data-flash] {
   --flash-duration: 250ms;
   background-color: var(--color-accent);
+}
+
+/*
+ * Phones: the field's torus sits behind the hero buttons, so the outlined
+ * button gets the hero's own fill to keep its label clear of the dots. Its
+ * hover and focus fills and the flash rules below still apply.
+ */
+@media (width < 50.625rem) {
+  [data-hero-cta="secondary"]:not(:hover, :focus-visible) {
+    background-color: var(--color-surface);
+  }
 }
 
 /*
