@@ -2,7 +2,8 @@ import { bayerThreshold, CELL, clamp01 } from "./bayer";
 
 /*
  * Hero field (spec v5.1 D): a dotted 3D torus centred at 72% of the width,
- * over a sparse wave field that fades in from 42% of the width, in 4px
+ * over a sparse wave field that fades in from 42% of the width (narrower
+ * screens and phones adjust both; see layout()), in 4px
  * cells with a 4×4 Bayer threshold. Dots come in two tones: torus points
  * facing the viewer are black, everything else gray. Around the pointer
  * there is a small square patch of dots and a ripple (radius 0.16 of the
@@ -29,15 +30,36 @@ export type HeroFieldState = {
   flash: number;
   /** Dither the bottom edge into solid black (above the ticker). */
   edge: boolean;
-  /** Phone layout: a smaller, all-gray torus in the bottom-right corner, clear of the text. */
-  compact: boolean;
   /**
-   * Tablet layout (810–1199px): the headline spans more of the width, so the
-   * torus is narrower and further right and the wave field starts later,
-   * keeping the text readable. Desktop is unchanged.
+   * Below the desktop breakpoint (1200px): a large background torus on the
+   * right, behind the content, shading from gray behind the text to black on
+   * the right, over a lighter wave field (closer to the reference at these sizes).
    */
-  tablet: boolean;
+  narrow: boolean;
+  /** Phones (below 810px), where the text spans the full width: the black starts further right. */
+  phone: boolean;
+  /** Where the hero text ends on the right, in CSS pixels from the stage's left (0 when unknown). */
+  textRight: number;
 };
+
+/** Widest horizontal reach of the turning torus, as a multiple of its base radius (with perspective). */
+const REACH = 1.4;
+/**
+ * How far the torus may reach into the headline, as a share of its reach.
+ * This is the overlap of the wide desktop layout (about 0.28 at 1440px), so
+ * from there up the torus never moves; narrower windows shift it right and
+ * then shrink it so the overlap stays the same.
+ */
+const TEXT_OVERLAP = 0.3;
+/** Narrow screens: torus base radius as a share of the field's width, capped by a share of its height. */
+const NARROW_SIZE = 0.36;
+const NARROW_SIZE_MAX_HEIGHT = 0.44;
+/** Narrow screens: share of the torus's reach inside the field from the right edge (the rest is clipped). */
+const NARROW_INSET = 0.62;
+/** Narrow screens: torus centre as a share of the field's height. */
+const NARROW_CENTER_Y = 0.52;
+
+type TorusLayout = { cx: number; cy: number; base: number; step: number };
 
 /** Height of the dithered edge, in CSS pixels. */
 export const EDGE_HEIGHT = 28;
@@ -112,10 +134,14 @@ export class HeroFieldRenderer {
     const t = s.time;
     tones.fill(TONE_NONE);
 
-    // Wave field and edge, cell by cell.
-    const fadeStart = s.compact ? -1 : (s.tablet ? 0.52 : 0.42) * width;
-    const fadeEnd = s.compact ? 0 : (s.tablet ? 0.74 : 0.66) * width;
-    const density = s.compact ? 0.4 : 1;
+    // Wave field and edge, cell by cell. It fades in from the left: on desktop
+    // from 42% of the width (later where the headline is wider than the field
+    // allows); on narrow screens later and lighter, keeping the text clear.
+    const fadeStart = s.narrow
+      ? (s.phone ? 0.55 : 0.5) * width
+      : Math.max(0.42 * width, s.textRight - 0.12 * width);
+    const fadeEnd = s.narrow ? width : fadeStart + 0.24 * width;
+    const density = s.narrow ? 0.6 : 1;
     const rippleRadius = 0.16 * Math.max(width, height);
     const px = s.pointer?.x ?? -1e6;
     const py = s.pointer?.y ?? -1e6;
@@ -161,14 +187,52 @@ export class HeroFieldRenderer {
     this.paint(s.flash);
   }
 
+  /**
+   * Where the torus sits and how big it is. Wide desktop: centred at 72% of
+   * the width, base radius 25% of the width or 38% of the height. Narrower
+   * screens keep that unless it would reach further into the headline than
+   * the wide layout does; then it moves right, and if it would leave the
+   * field, it shrinks to fit between the text and the right edge. Below the
+   * desktop breakpoint: a large background torus on the right, a little
+   * below the middle, running past the right edge (and with the scroll
+   * growth, the bottom), where the field clips it. It never adds height.
+   */
+  private layout(s: HeroFieldState, width: number, height: number): TorusLayout {
+    if (s.narrow) {
+      const base = Math.min(width * NARROW_SIZE, height * NARROW_SIZE_MAX_HEIGHT);
+      return {
+        cx: width - NARROW_INSET * base * REACH,
+        cy: NARROW_CENTER_Y * height,
+        base,
+        step: base < 170 ? 2 : 1,
+      };
+    }
+    let base = Math.min(width * 0.25, height * 0.38);
+    let cx = 0.72 * width;
+    let reach = base * REACH;
+    const limit = s.textRight - TEXT_OVERLAP * reach;
+    if (s.textRight > 0 && cx - reach < limit) {
+      cx = limit + reach;
+      if (cx + reach > width) {
+        // No room to move further: shrink to fit between the text and the right edge.
+        reach = (width - s.textRight) / (2 - TEXT_OVERLAP);
+        base = reach / REACH;
+        cx = width - reach;
+      }
+    }
+    // A smaller torus samples every other point around the ring, so it stays dotted rather than solid.
+    return { cx, cy: 0.5 * height, base, step: base < 170 ? 2 : 1 };
+  }
+
   private drawTorus(s: HeroFieldState, width: number, height: number, px: number, py: number, rippleRadius: number) {
-    const { cols, rows, tones } = this;
-    // Phones: smaller, in the bottom-right corner, clear of the text.
-    const cx = (s.compact ? 0.88 : s.tablet ? 0.78 : 0.72) * width;
-    const cy = (s.compact ? 0.9 : 0.5) * height;
-    const base = s.compact
-      ? Math.min(width * 0.3, height * 0.18)
-      : Math.min(width * (s.tablet ? 0.19 : 0.25), height * 0.38);
+    const { cols, rows, tones, thresholds } = this;
+    const { cx, cy, base, step } = this.layout(s, width, height);
+    // Narrow screens: a light-to-dark gradient from left to right, dithered.
+    // Front points turn from gray to black across [inkFrom, inkTo]; gray points
+    // thin out toward the left, where the text is, keeping about a third there.
+    const inkFrom = (s.phone ? 0.8 : 0.55) * width;
+    const inkTo = (s.phone ? 1.05 : 0.85) * width;
+    const grayFrom = (s.phone ? 0.3 : 0.25) * width;
     const major = base * s.scale;
     const minor = base * 0.3 * s.scale;
     const focal = base * 4;
@@ -176,12 +240,10 @@ export class HeroFieldRenderer {
     const sinX = Math.sin(s.rotX);
     const cosY = Math.cos(s.rotY);
     const sinY = Math.sin(s.rotY);
-    const front = s.compact ? TONE_GRAY : TONE_INK;
-
-    // The smaller phone torus uses every other point so it stays a dotted ring, not a solid blob.
-    const step = s.compact ? 2 : 1;
+    // Smaller tori sample every other point around the ring so they stay dotted rather than solid.
+    const tubeStep = 1;
     for (let i = 0; i < U_STEPS; i += step) {
-      for (let j = 0; j < V_STEPS; j += step) {
+      for (let j = 0; j < V_STEPS; j += tubeStep) {
         const ring = major + minor * COS_V[j];
         // Point and surface normal on the torus.
         let x = ring * COS_U[i];
@@ -224,7 +286,10 @@ export class HeroFieldRenderer {
         const k = r * cols + c;
         if (tones[k] === TONE_EDGE) continue;
         // Facing the viewer (normal pointing toward negative z) is black; the far side gray.
-        const tone = nz < -0.15 ? front : TONE_GRAY;
+        // Narrow screens keep it light behind the text, shading to black on the right.
+        if (s.narrow && 0.35 + 0.65 * smooth(grayFrom, inkTo, sx) < thresholds[k]) continue;
+        const front = nz < -0.15 && (!s.narrow || smooth(inkFrom, inkTo, sx) > thresholds[k]);
+        const tone = front ? TONE_INK : TONE_GRAY;
         if (tone > tones[k]) tones[k] = tone;
       }
     }

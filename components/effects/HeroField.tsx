@@ -26,10 +26,34 @@ const SCROLL_GROWTH = 0.45;
 const FLASH_IN = 250;
 const FLASH_HOLD_END = 1000;
 const FLASH_END = 1500;
-/** Below the tablet breakpoint (810px) the field uses the compact layout. */
-const COMPACT_BELOW = 810;
-/** From 810px up to the desktop breakpoint (1200px) the torus is narrower and further right. */
-const TABLET_BELOW = 1200;
+/** Below the desktop breakpoint (1200px) the field uses its narrow layout; below 810px, its phone variant. */
+const NARROW_BELOW = 1200;
+const PHONE_BELOW = 810;
+
+/**
+ * Where the hero text ends on the right inside the stage, in CSS pixels: the
+ * right edge of the widest line of the heading, lead or buttons. Text is
+ * measured line by line (a heading line's box spans the full width). The
+ * reveal's rise is vertical only, so it doesn't affect the result.
+ */
+function measureTextRight(stage: HTMLElement) {
+  const left = stage.getBoundingClientRect().left;
+  const range = document.createRange();
+  let right = 0;
+  for (const el of stage.querySelectorAll<HTMLElement>("h1, p, [data-hero-cta]")) {
+    if (el.hasAttribute("data-hero-cta")) {
+      right = Math.max(right, el.getBoundingClientRect().right - left);
+    } else {
+      // Text nodes only: a range over an element also returns its child elements' full-width boxes.
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) if (rect.width > 0) right = Math.max(right, rect.right - left);
+      }
+    }
+  }
+  return right;
+}
 
 type HeroFieldProps = {
   /** Dither the bottom edge into the black ticker below. */
@@ -75,8 +99,9 @@ export function HeroField({ edge, children }: HeroFieldProps) {
     const markReady = () => {
       if (!canvas.hasAttribute("data-ready")) canvas.setAttribute("data-ready", "");
     };
-    const compact = window.innerWidth < COMPACT_BELOW;
-    const tablet = !compact && window.innerWidth < TABLET_BELOW;
+    const narrow = window.innerWidth < NARROW_BELOW;
+    const phone = window.innerWidth < PHONE_BELOW;
+    let textRight = measureTextRight(stageRef.current!);
     let time = 0;
     let scale = 1;
 
@@ -99,15 +124,27 @@ export function HeroField({ edge, children }: HeroFieldProps) {
         ripple: ripple.current,
         flash,
         edge,
-        compact,
-        tablet,
+        narrow,
+        phone,
+        textRight,
       };
     };
 
+    const still = () => renderer.render({ ...frame(performance.now()), pointer: null, ripple: 0, flash: 0 });
+    let cancelled = false;
+    // Web fonts change the text's width, so measure again once they've loaded.
+    document.fonts?.ready.then(() => {
+      if (cancelled || !stageRef.current) return;
+      textRight = measureTextRight(stageRef.current);
+      if (reduced || !inView) still();
+    });
+
     if (reduced || !inView) {
-      renderer.render({ ...frame(performance.now()), pointer: null, ripple: 0, flash: 0 });
+      still();
       markReady();
-      return;
+      return () => {
+        cancelled = true;
+      };
     }
 
     let raf = 0;
@@ -141,7 +178,10 @@ export function HeroField({ edge, children }: HeroFieldProps) {
       markReady();
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
   }, [size, inView, reduced, edge]);
 
   useEffect(() => {
@@ -265,7 +305,7 @@ export function HeroField({ edge, children }: HeroFieldProps) {
         <canvas
           ref={canvasRef}
           aria-hidden
-          className="absolute top-0 left-0 opacity-0 transition-opacity duration-(--duration-reveal) ease-raster [image-rendering:pixelated] data-ready:opacity-100"
+          className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-(--duration-reveal) ease-raster [image-rendering:pixelated] data-ready:opacity-100"
         />
       </div>
 

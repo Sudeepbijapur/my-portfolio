@@ -25,13 +25,16 @@ export function Hero() {
           className="absolute top-11 right-(--gutter) bottom-0 hidden w-px bg-ink desktop:block"
         />
 
-        {/* Desktop height is about 730px plus the ticker, measured from the recording. */}
+        {/*
+          Desktop height is about 730px plus the ticker, measured from the recording.
+          Phones: tighter spacing above the lead. The field's torus sits behind the content, so it adds no height.
+        */}
         <div className="relative flex flex-col px-(--gutter) pt-12 pb-20 desktop:min-h-[45.5rem] desktop:pt-[3.25rem]">
           <div {...reveal()}>
             <Eyebrow tone="strong">{hero.eyebrow}</Eyebrow>
           </div>
 
-          <h1 id="hero-heading" className="mt-14 text-[clamp(2.75rem,7vw,var(--text-display))] leading-(--text-display--line-height) tracking-(--text-display--letter-spacing)">
+          <h1 id="hero-heading" className="mt-10 text-[clamp(2.75rem,7vw,var(--text-display))] leading-(--text-display--line-height) tracking-(--text-display--letter-spacing) tablet:mt-14">
             {headline.length > 0 ? (
               headline.map((line, i) => (
                 <DraftText
@@ -52,7 +55,7 @@ export function Hero() {
           <DraftText
             as="p"
             copy={hero.lead}
-            className="mt-12 max-w-[28rem] text-lead text-ink/85"
+            className="mt-8 max-w-[46rem] text-lead text-ink/85 tablet:mt-12 desktop:max-w-[28rem]"
             {...reveal(0.35)}
           />
 
