@@ -14,11 +14,10 @@ const dmSans = DM_Sans({
   subsets: ["latin"],
 });
 
-// Wordmark accent. Used only for small amounts of text, so it isn't preloaded.
+// Wordmark and labels (eyebrows, buttons, small meta text).
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
-  preload: false,
 });
 
 export const metadata: Metadata = {

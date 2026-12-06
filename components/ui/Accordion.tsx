@@ -37,18 +37,18 @@ export function Accordion({ rows, variant }: AccordionProps) {
             boxed ? "open:bg-white" : "",
           ].join(" ")}
         >
-          <summary className="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 px-2.5 tablet:grid-cols-[2.75rem_minmax(0,1fr)_auto] py-6 desktop:py-7 [&::-webkit-details-marker]:hidden">
-            <span className="font-display text-label text-ink/70">{row.index}</span>
+          <summary className="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 px-2.5 tablet:grid-cols-[2.75rem_minmax(0,1fr)_auto] py-6 desktop:py-5 [&::-webkit-details-marker]:hidden">
+            <span className="font-brand text-label text-ink/70">{row.index}</span>
             <span>
               <span className="block font-display text-heading text-balance">{row.title}</span>
-              <span className="mt-1.5 block font-display text-label font-medium tracking-[0.02em] text-ink/80 normal-case">
+              <span className="mt-1.5 block font-brand text-label font-medium tracking-[0.02em] text-ink/80 normal-case">
                 {keepSeparators(row.meta)}
               </span>
             </span>
             <AccordionIcon />
           </summary>
           {row.content && (
-            <div className="pr-4 pb-7 pl-[3.375rem] text-body text-muted tablet:pr-14 tablet:pl-[3.875rem]">{row.content}</div>
+            <div className="pr-4 pb-7 pl-[3.375rem] text-card text-muted tablet:pr-14 tablet:pl-[4.125rem]">{row.content}</div>
           )}
         </details>
       ))}

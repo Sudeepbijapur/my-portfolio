@@ -18,7 +18,7 @@ export function TopBar() {
           <span className="font-brand text-[0.9375rem] font-bold tracking-[-0.005em] uppercase">
             {person.name}
           </span>
-          <span className="hidden font-display text-label text-muted uppercase tablet:inline">
+          <span className="hidden font-brand text-label text-muted uppercase tablet:inline">
             {person.role}
           </span>
         </a>

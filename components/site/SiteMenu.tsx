@@ -90,7 +90,7 @@ export function SiteMenu({ brand, links }: SiteMenuProps) {
             aria-expanded={open}
             aria-controls="site-menu"
             onClick={() => setOpen((value) => !value)}
-            className="group/menu flex h-[1.875rem] items-center gap-3 border border-ink px-3.5 font-display text-label font-medium uppercase transition-colors duration-(--duration-base) ease-raster hover:bg-ink hover:text-white aria-expanded:bg-ink aria-expanded:text-white"
+            className="group/menu flex h-[1.875rem] items-center gap-3 border border-ink px-3.5 font-brand text-label font-medium uppercase transition-colors duration-(--duration-base) ease-raster hover:bg-ink hover:text-white aria-expanded:bg-ink aria-expanded:text-white"
           >
             Menu
             <span aria-hidden className="tracking-[0.2em]">
@@ -118,7 +118,7 @@ export function SiteMenu({ brand, links }: SiteMenuProps) {
                 onClick={(event) => goTo(event, link.href)}
                 className="group/link flex items-center gap-4 py-5 tablet:gap-8 tablet:py-6"
               >
-                <span className="w-8 shrink-0 font-display text-label text-ink/70">
+                <span className="w-8 shrink-0 font-brand text-label text-ink/70">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="flex-1 font-display text-[clamp(2rem,6vw,var(--text-title))] leading-(--text-title--line-height) font-medium tracking-(--text-title--letter-spacing) transition-colors duration-(--duration-fast) ease-raster group-hover/link:text-accent">

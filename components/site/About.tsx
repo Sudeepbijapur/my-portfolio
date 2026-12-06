@@ -7,21 +7,21 @@ import { DitherPortrait } from "@/components/effects/DitherPortrait";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 
 /**
- * 01 · About (spec v5.1 B5): the abstract portrait on the left (about 434px
- * wide on desktop); eyebrow, title, gray lead and large statement on the right.
+ * 01 · About (spec v5.1 B5): the abstract portrait on the left (500×478 on
+ * desktop, as measured on the reference); eyebrow, title, gray lead and large statement on the right.
  * The portrait is the dithered abstract render with the lens and click cycle.
  */
 export function About() {
   const showTitle = isVisible(about.title);
   return (
     <Section id="about" tone="paper" rule={false} aria-labelledby="about-heading">
-      <Container className="grid gap-12 py-16 tablet:py-20 desktop:grid-cols-[434px_minmax(0,1fr)] desktop:items-center desktop:gap-x-[3.6875rem] desktop:py-30">
+      <Container className="grid gap-12 py-16 tablet:py-20 desktop:grid-cols-[500px_minmax(0,1fr)] desktop:items-center desktop:gap-x-[3.5625rem] desktop:py-30">
         <div {...reveal()}>
           <DitherPortrait
             caption={about.portraitCaption}
             modeLabels={about.portraitModes}
             modeNames={about.portraitModeNames}
-            className="aspect-[4/5] w-full max-w-[434px] border border-ink/10"
+            className="aspect-[500/478] w-full max-w-[500px] border border-ink/10"
           />
         </div>
 

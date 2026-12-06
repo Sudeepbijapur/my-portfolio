@@ -15,13 +15,13 @@ export function Footer() {
       <Container className="pt-16 pb-8 desktop:pt-24">
         <div className="grid gap-10 tablet:grid-cols-2 desktop:grid-cols-4">
           <div>
-            <p className="font-brand text-[1.375rem] font-bold tracking-[-0.01em] uppercase">{person.name}</p>
+            <p className="font-display text-heading uppercase">{person.name}</p>
             <DraftText as="p" copy={footer.tagline} className="mt-3 max-w-[16rem] text-card text-muted" />
           </div>
           <FooterColumn title="Index">
             {index.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="inline-block transition-colors duration-(--duration-fast) ease-raster hover:text-accent pointer-coarse:py-1">{link.label}</a>
+                <a href={link.href} className="inline-block transition-colors duration-(--duration-fast) ease-raster hover:text-accent pointer-coarse:py-1.5">{link.label}</a>
               </li>
             ))}
           </FooterColumn>
@@ -30,20 +30,20 @@ export function Footer() {
           </FooterColumn>
           <FooterColumn title="Connect">
             <li>
-              <a href={`mailto:${person.email}`} className="inline-block transition-colors duration-(--duration-fast) ease-raster hover:text-accent pointer-coarse:py-1">Email</a>
+              <a href={`mailto:${person.email}`} className="inline-block transition-colors duration-(--duration-fast) ease-raster hover:text-accent pointer-coarse:py-1.5">Email</a>
             </li>
           </FooterColumn>
         </div>
 
-        <div className="mt-14 grid gap-4 border-t border-hairline pt-6 font-display text-label text-ink/75 tablet:grid-cols-3 tablet:items-center">
+        <div className="mt-14 grid gap-4 border-t border-hairline pt-6 font-brand text-label text-ink/75 tablet:grid-cols-3 tablet:items-center">
           <p>{footer.copyright}</p>
           <ul className="flex gap-3 tablet:justify-center">
             <li>
-              <a href={person.github} target="_blank" rel="noopener noreferrer" className="inline-block transition-colors duration-(--duration-fast) ease-raster hover:text-accent pointer-coarse:py-1">GitHub</a>
+              <a href={person.github} target="_blank" rel="noopener noreferrer" className="inline-block transition-colors duration-(--duration-fast) ease-raster hover:text-accent pointer-coarse:py-1.5">GitHub</a>
             </li>
             <li aria-hidden>·</li>
             <li>
-              <a href={person.linkedin} target="_blank" rel="noopener noreferrer" className="inline-block transition-colors duration-(--duration-fast) ease-raster hover:text-accent pointer-coarse:py-1">LinkedIn</a>
+              <a href={person.linkedin} target="_blank" rel="noopener noreferrer" className="inline-block transition-colors duration-(--duration-fast) ease-raster hover:text-accent pointer-coarse:py-1.5">LinkedIn</a>
             </li>
           </ul>
         </div>
@@ -55,8 +55,8 @@ export function Footer() {
 function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="font-display text-label font-medium text-ink/70 uppercase">{title}</p>
-      <ul className="mt-2 space-y-1 text-small text-ink/85">{children}</ul>
+      <p className="font-brand text-label font-medium text-ink/70 uppercase">{title}</p>
+      <ul className="mt-2 space-y-2 font-brand text-label tracking-[0.04em] text-muted">{children}</ul>
     </div>
   );
 }

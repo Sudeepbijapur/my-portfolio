@@ -23,7 +23,7 @@ export function Skills() {
             }))}
           />
         </div>
-        <p className="mt-6 font-display text-label text-ink/70 uppercase" {...reveal(0.2)}>{skills.tools}</p>
+        <p className="mt-6 font-brand text-label text-ink/70 uppercase" {...reveal(0.2)}>{skills.tools}</p>
       </Container>
     </Section>
   );

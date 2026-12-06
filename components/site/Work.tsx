@@ -32,7 +32,7 @@ function WorkCard({ project }: { project: Project }) {
   const showCategory = isVisible(project.category);
   return (
     <article className="group flex h-full flex-col border border-ink bg-paper transition-transform duration-(--duration-base) ease-raster hover:-translate-y-[3px] has-focus-visible:-translate-y-[3px]">
-      <DitherPlate variant={project.plate} title={project.title} className="aspect-video border-b border-ink">
+      <DitherPlate variant={project.plate} title={project.title} className="aspect-video border-b border-ink desktop:aspect-[656/320]">
         <Tag className="absolute top-3.5 left-3.5">
           {project.index}
           {isVisible(project.tag) && (
@@ -48,14 +48,14 @@ function WorkCard({ project }: { project: Project }) {
         {/* Phones: the timeline sits above the title, so the title gets the full card width. */}
         <div className="flex flex-col-reverse gap-2 tablet:flex-row tablet:items-baseline tablet:justify-between tablet:gap-6">
           <h3 className="text-heading">{project.title}</h3>
-          <span className="shrink-0 font-display text-label text-ink/75 uppercase">{project.timeline}</span>
+          <span className="shrink-0 font-brand text-label text-ink/75 uppercase">{project.timeline}</span>
         </div>
         <DraftText as="p" copy={project.summary} className="mt-3 text-card text-muted" />
 
-        <div className="mt-auto pt-6">
+        <div className="mt-auto pt-3">
           <div className="flex min-h-[2.125rem] items-center justify-between gap-4 border-t border-hairline pt-4">
             {showCategory ? (
-              <DraftText copy={project.category} className="font-display text-label text-muted uppercase" />
+              <DraftText copy={project.category} className="font-brand text-label text-muted uppercase" />
             ) : (
               <span />
             )}
@@ -64,7 +64,7 @@ function WorkCard({ project }: { project: Project }) {
                 href={project.link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-display text-label font-medium text-accent uppercase"
+                className="font-brand text-label font-medium text-accent uppercase"
               >
                 {project.link.label}
               </a>

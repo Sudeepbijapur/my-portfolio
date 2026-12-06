@@ -29,10 +29,10 @@ export function Contact() {
               <DraftText as="p" copy={contact.lead} className="mt-4 max-w-[27rem] text-lead text-muted" />
             </div>
             <div className="mt-auto">
-              <p className="font-display text-label text-ink/75 uppercase">{contact.inboxLabel}</p>
+              <p className="font-brand text-label text-ink/75 uppercase">{contact.inboxLabel}</p>
               <a
                 href={`mailto:${person.email}`}
-                className="mt-1.5 inline-block font-display text-[clamp(1.0625rem,5vw,var(--text-email))] leading-(--text-email--line-height) tracking-(--text-email--letter-spacing) [overflow-wrap:anywhere] underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-(--duration-fast) ease-raster hover:decoration-accent"
+                className="mt-1.5 inline-block font-display text-[clamp(1.0625rem,5vw,var(--text-email))] leading-(--text-email--line-height) font-semibold tracking-(--text-email--letter-spacing) [overflow-wrap:anywhere] underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-(--duration-fast) ease-raster hover:decoration-accent"
               >
                 {person.email}
               </a>
@@ -50,7 +50,7 @@ export function Contact() {
                       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       className="group/row block"
                     >
-                      <span className="block font-display text-label font-medium text-ink/80 uppercase">
+                      <span className="block font-brand text-label font-medium text-ink/80 uppercase">
                         {link.index}. {link.label}
                       </span>
                       {/* Hover and focus: cobalt border with a soft cobalt ring, like the reference's focused fields. */}

@@ -28,7 +28,7 @@ export function ButtonLink({
   ...props
 }: ButtonLinkProps) {
   const classes = [
-    "group/button inline-flex h-10 items-center justify-center border px-4.5 font-display text-label font-semibold uppercase",
+    "group/button inline-flex h-10 items-center justify-center border px-4.5 font-brand text-label font-semibold uppercase",
     "transition-colors duration-(--duration-base) ease-raster",
     variants[variant],
     block ? "w-full" : "",

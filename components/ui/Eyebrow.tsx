@@ -22,7 +22,7 @@ export function Eyebrow<T extends ElementType = "p">({
 }: EyebrowProps<T>) {
   const Component = as ?? "p";
   const classes = [
-    "flex items-center gap-2.5 font-display text-label uppercase",
+    "flex items-center gap-2.5 font-brand text-label uppercase",
     toneClass[tone],
     className,
   ]

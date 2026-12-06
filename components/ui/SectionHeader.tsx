@@ -62,7 +62,7 @@ export function SectionHeader({
       <DraftText
         as="p"
         copy={meta}
-        className={`font-display text-label uppercase desktop:pb-1.5 ${dark ? "text-accent" : "text-ink/75"}`}
+        className={`font-brand text-label uppercase desktop:pb-1.5 ${dark ? "text-accent" : "text-ink/75"}`}
         {...reveal(0.3)}
       />
     </header>

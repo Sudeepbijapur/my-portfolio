@@ -40,7 +40,7 @@ export function Approach() {
                 i > 0 ? "border-t border-white/10 desktop:border-t-0 desktop:border-l" : "",
               ].join(" ")}
             >
-              <DraftText as="p" copy={step.eyebrow} className="font-display text-label text-accent uppercase" />
+              <DraftText as="p" copy={step.eyebrow} className="font-brand text-label text-accent uppercase" />
               <DraftText as="h3" copy={step.title} className="mt-4 text-heading text-white" />
               <DraftText as="p" copy={step.body} className="mt-4 text-card text-muted-soft" />
               <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-6 text-card text-muted-soft">

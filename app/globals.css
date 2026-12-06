@@ -26,37 +26,45 @@
   --breakpoint-desktop: 75rem;
 
   /*
-   * Type scale (desktop sizes at about 1280 CSS px).
-   * display: 84px from the reference CSS. The others are measured from the
-   * reference screenshots and will be checked again in Phase 2.
+   * Type scale, from the reference's computed styles at 1440 CSS px:
+   * display 84px (weight 500), titles 48px/600, headings and statement
+   * 26px/600, lead 18px, card text 15px, labels 12px Archivo/500.
    */
   --text-*: initial;
   --text-display: 5.25rem;
-  --text-display--line-height: 0.95;
-  --text-display--letter-spacing: -0.03em;
-  --text-title: 3.25rem;
-  --text-title--line-height: 1.02;
-  --text-title--letter-spacing: -0.025em;
+  --text-display--line-height: 0.96;
+  --text-display--letter-spacing: -0.04em;
+  --text-title: 3rem;
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 600;
   --text-statement: 1.625rem;
   --text-statement--line-height: 1.15;
-  --text-statement--letter-spacing: -0.015em;
-  --text-heading: 1.75rem;
+  --text-statement--letter-spacing: -0.02em;
+  --text-statement--font-weight: 600;
+  --text-heading: 1.625rem;
   --text-heading--line-height: 1.15;
   --text-heading--letter-spacing: -0.02em;
-  --text-email: 1.5rem;
-  --text-email--line-height: 1.2;
-  --text-email--letter-spacing: -0.01em;
-  --text-lead: 1.1875rem;
-  --text-lead--line-height: 1.5;
+  --text-heading--font-weight: 600;
+  --text-email: 1.625rem;
+  --text-email--line-height: 1.15;
+  --text-email--letter-spacing: -0.02em;
+  --text-email--font-weight: 600;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.55;
+  --text-lead--letter-spacing: -0.012em;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.6;
-  --text-card: 1rem;
-  --text-card--line-height: 1.5;
+  --text-card: 0.9375rem;
+  --text-card--line-height: 1.58;
+  --text-card--letter-spacing: -0.01em;
   --text-small: 0.9375rem;
   --text-small--line-height: 1.5;
-  --text-label: 0.8125rem;
-  --text-label--line-height: 1.2;
+  /* Labels are set in Archivo (font-brand), as in the reference. */
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.25;
   --text-label--letter-spacing: 0.06em;
+  --text-label--font-weight: 500;
   --text-micro: 0.75rem;
   --text-micro--line-height: 1.2;
   --text-micro--letter-spacing: 0.04em;
@@ -91,6 +99,25 @@
 @media (width >= 50.625rem) {
   :root {
     --gutter: 2rem;
+  }
+}
+
+/* Smaller titles and headings below desktop, stepped as in the reference (tablet 40/24px, phone 32/21px). */
+@media (width < 75rem) {
+  :root {
+    --text-title: 2.5rem;
+    --text-heading: 1.5rem;
+    --text-statement: 1.5rem;
+    --text-email: 1.5rem;
+  }
+}
+
+@media (width < 50.625rem) {
+  :root {
+    --text-title: 2rem;
+    --text-heading: 1.3125rem;
+    --text-statement: 1.3125rem;
+    --text-email: 1.3125rem;
   }
 }
 
