@@ -106,7 +106,7 @@ export function HeroField({ edge, children }: HeroFieldProps) {
   const referenceRipple = useRef(0);
   const ripple = useRef(0);
   const rotation = useRef({ x: BASE_TILT, y: 0.6, vx: 0, vy: 0 });
-  const drag = useRef({ active: false, id: -1, lastX: 0, lastY: 0, startX: 0, startY: 0, moved: false });
+  const drag = useRef({ active: false, id: -1, lastX: 0, lastY: 0, startX: 0, startY: 0, moved: false, touch: false });
   const cobalt = useRef<CobaltTransition>({ from: 0, target: 0, startedAt: 0 });
   const clickRipples = useRef<(HeroClickRipple & { startedAt: number })[]>([]);
   const drawStill = useRef<(() => void) | null>(null);
@@ -224,6 +224,15 @@ export function HeroField({ edge, children }: HeroFieldProps) {
     };
     const onVisibilityChange = () => {
       cancelAnimationFrame(raf);
+      const d = drag.current;
+      if (document.hidden && d.touch && d.active) {
+        const id = d.id;
+        d.active = false;
+        d.id = -1;
+        d.moved = true;
+        rot.vx = rot.vy = 0;
+        if (stageRef.current?.hasPointerCapture(id)) stageRef.current.releasePointerCapture(id);
+      }
       if (!document.hidden) {
         last = performance.now();
         raf = requestAnimationFrame(tick);
@@ -296,16 +305,32 @@ export function HeroField({ edge, children }: HeroFieldProps) {
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (reduced) return;
+    const d = drag.current;
+    if (event.pointerType === "touch" && (!d.active || event.pointerId !== d.id)) return;
     if (!drag.current.active && !onField(event.target)) {
       pointer.current = null;
       stageRef.current?.removeAttribute("data-cursor");
       return;
     }
-    const d = drag.current;
     const rot = window.innerWidth < NARROW_BELOW ? referenceRotation.current : rotation.current;
     if (d.active && event.pointerId === d.id) {
+      if (d.touch && !d.moved) {
+        const travelX = Math.abs(event.clientX - d.startX);
+        const travelY = Math.abs(event.clientY - d.startY);
+        if (Math.max(travelX, travelY) < 8) return;
+        if (travelY >= travelX) {
+          // Yield vertical intent to native scrolling without rotating the ring.
+          d.active = false;
+          d.id = -1;
+          d.moved = true;
+          return;
+        }
+        d.moved = true;
+        rot.vx = rot.vy = 0;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
       const dx = (event.clientX - d.lastX) * DRAG_RAD_PER_PX;
-      const dy = (event.clientY - d.lastY) * DRAG_RAD_PER_PX;
+      const dy = d.touch ? 0 : (event.clientY - d.lastY) * DRAG_RAD_PER_PX;
       d.lastX = event.clientX;
       d.lastY = event.clientY;
       if (Math.hypot(event.clientX - d.startX, event.clientY - d.startY) > 5) d.moved = true;
@@ -336,7 +361,9 @@ export function HeroField({ edge, children }: HeroFieldProps) {
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (reduced || event.button !== 0 || onLink(event.target) || !onField(event.target)) return;
+    const touch = event.pointerType === "touch";
+    if (reduced || event.button !== 0 || onLink(event.target) || (!touch && !onField(event.target))) return;
+    if (touch && (event.isPrimary === false || drag.current.active)) return;
     drag.current = {
       active: true,
       id: event.pointerId,
@@ -345,7 +372,11 @@ export function HeroField({ edge, children }: HeroFieldProps) {
       startX: event.clientX,
       startY: event.clientY,
       moved: false,
+      touch,
     };
+    // The mobile copy sits above the field: track its bubbled touches too.
+    // Capture only after horizontal intent; pan-y and pinch zoom stay native.
+    if (touch) return;
     const rot = window.innerWidth < NARROW_BELOW ? referenceRotation.current : rotation.current;
     rot.vx = rot.vy = 0;
     // Mouse drags shouldn't select the hero text; touch keeps native scrolling (touch-action).
@@ -357,6 +388,14 @@ export function HeroField({ edge, children }: HeroFieldProps) {
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerId !== drag.current.id) return;
     drag.current.active = false;
+    if (drag.current.touch) {
+      drag.current.id = -1;
+      if (event.type !== "pointerup") {
+        const rot = window.innerWidth < NARROW_BELOW ? referenceRotation.current : rotation.current;
+        rot.vx = rot.vy = 0;
+        drag.current.moved = true;
+      }
+    }
     const captureTarget = fieldRef.current?.hasPointerCapture(event.pointerId) ? fieldRef.current : event.currentTarget;
     if (captureTarget.hasPointerCapture(event.pointerId)) {
       captureTarget.releasePointerCapture(event.pointerId);
@@ -406,6 +445,9 @@ export function HeroField({ edge, children }: HeroFieldProps) {
       onPointerDown={onPointerDown}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
+      onLostPointerCapture={(event) => {
+        if (event.pointerType === "touch" && !event.currentTarget.hasPointerCapture(event.pointerId)) endDrag(event);
+      }}
       onClick={onClick}
       onContextMenu={onContextMenu}
       className="group/stage relative touch-pan-y touch-pinch-zoom data-cursor:cursor-none"
