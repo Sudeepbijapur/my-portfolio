@@ -116,6 +116,10 @@
 @media (width < 75rem) and (pointer: coarse) {
   .content { pointer-events: auto; }
 }
+@media (pointer: coarse) {
+  /* Keep links and their row above the transparent ring gesture surface. */
+  .actions { position: relative; z-index: 2; }
+}
 
 /* Reference attenuation is a single soft field layer; text stays transparent. */
 .hero [data-hero-viewport]::after {

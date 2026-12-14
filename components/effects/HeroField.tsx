@@ -80,7 +80,7 @@ type HeroFieldProps = {
  * - Over the hero a mouse or pen shows a thin "+" crosshair with a square
  *   patch of dots, and sends a ripple through the field.
  * - Dragging rotates the torus, which keeps spinning briefly after release.
- *   On touch screens horizontal drags rotate and vertical ones scroll.
+ *   On touch screens the right-hand ring area rotates; elsewhere swipes scroll.
  * - Clicking / right-clicking the field, or Enter / Space, sends a blue dotted
  *   ring outward. Hovering or keyboard-focusing Say Hello turns the hero cobalt.
  *
@@ -314,23 +314,8 @@ export function HeroField({ edge, children }: HeroFieldProps) {
     }
     const rot = window.innerWidth < NARROW_BELOW ? referenceRotation.current : rotation.current;
     if (d.active && event.pointerId === d.id) {
-      if (d.touch && !d.moved) {
-        const travelX = Math.abs(event.clientX - d.startX);
-        const travelY = Math.abs(event.clientY - d.startY);
-        if (Math.max(travelX, travelY) < 8) return;
-        if (travelY >= travelX) {
-          // Yield vertical intent to native scrolling without rotating the ring.
-          d.active = false;
-          d.id = -1;
-          d.moved = true;
-          return;
-        }
-        d.moved = true;
-        rot.vx = rot.vy = 0;
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }
       const dx = (event.clientX - d.lastX) * DRAG_RAD_PER_PX;
-      const dy = d.touch ? 0 : (event.clientY - d.lastY) * DRAG_RAD_PER_PX;
+      const dy = (event.clientY - d.lastY) * DRAG_RAD_PER_PX;
       d.lastX = event.clientX;
       d.lastY = event.clientY;
       if (Math.hypot(event.clientX - d.startX, event.clientY - d.startY) > 5) d.moved = true;
@@ -364,6 +349,7 @@ export function HeroField({ edge, children }: HeroFieldProps) {
     const touch = event.pointerType === "touch";
     if (reduced || event.button !== 0 || onLink(event.target) || (!touch && !onField(event.target))) return;
     if (touch && (event.isPrimary === false || drag.current.active)) return;
+    if (touch && !(event.target instanceof Element && event.target.closest("[data-hero-touch]"))) return;
     drag.current = {
       active: true,
       id: event.pointerId,
@@ -374,14 +360,11 @@ export function HeroField({ edge, children }: HeroFieldProps) {
       moved: false,
       touch,
     };
-    // The mobile copy sits above the field: track its bubbled touches too.
-    // Capture only after horizontal intent; pan-y and pinch zoom stay native.
-    if (touch) return;
     const rot = window.innerWidth < NARROW_BELOW ? referenceRotation.current : rotation.current;
     rot.vx = rot.vy = 0;
     // Mouse drags shouldn't select the hero text; touch keeps native scrolling (touch-action).
     if (event.pointerType === "mouse") event.preventDefault();
-    const captureTarget = window.innerWidth < NARROW_BELOW ? fieldRef.current! : event.currentTarget;
+    const captureTarget = !touch && window.innerWidth < NARROW_BELOW ? fieldRef.current! : event.currentTarget;
     captureTarget.setPointerCapture(event.pointerId);
   };
 
@@ -469,6 +452,12 @@ export function HeroField({ edge, children }: HeroFieldProps) {
           ref={canvasRef}
           aria-hidden
           className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-(--duration-reveal) ease-raster [image-rendering:pixelated] data-ready:opacity-100"
+        />
+        {/* Only this ring region reserves gestures; elsewhere swipes scroll and CTAs stay above it. */}
+        <div
+          aria-hidden="true"
+          data-hero-touch=""
+          className={`pointer-events-none absolute top-[12%] right-0 bottom-[18%] z-1 w-[42%] touch-none ${reduced ? "" : "[@media(pointer:coarse)]:pointer-events-auto"}`}
         />
       </div>
 
