@@ -82,25 +82,38 @@ export function SiteMenu({ brand, links }: SiteMenuProps) {
           if (open && event.target instanceof Element && event.target.closest("a")) setOpen(false);
         }}
       >
-        <div className="flex h-(--topbar-height) items-center justify-between px-(--gutter) max-desktop:gap-3">
+        <div className="flex h-(--topbar-height) items-center justify-between px-(--gutter) max-desktop:gap-3 max-[24rem]:gap-2">
           {brand}
-          <button
-            ref={buttonRef}
-            type="button"
-            aria-expanded={open}
-            aria-controls="site-menu"
-            onClick={() => setOpen((value) => !value)}
-            className="group/menu flex h-[1.875rem] max-desktop:min-h-11 max-desktop:shrink-0 items-center gap-3 border border-ink px-3.5 font-brand text-label font-medium uppercase transition-colors duration-(--duration-base) ease-raster hover:bg-ink hover:text-white aria-expanded:bg-ink aria-expanded:text-white"
-          >
-            Menu
-            <span aria-hidden className="tracking-[0.2em]">
-              [
-              <span className="inline-block transition-transform duration-(--duration-base) ease-raster group-aria-expanded/menu:rotate-45">
-                +
+          <div className="flex shrink-0 items-center gap-2 max-[24rem]:gap-1.5">
+            <a
+              href="/Sudeep_Bijapur_Resume.pdf"
+              download="Sudeep_Bijapur_Resume.pdf"
+              aria-label="Download resume (PDF)"
+              className="flex h-[1.875rem] max-desktop:min-h-11 items-center gap-3 border border-ink px-3.5 max-[30rem]:gap-2 max-[30rem]:px-2 font-brand text-label font-medium uppercase transition-colors duration-(--duration-base) ease-raster hover:bg-ink hover:text-white"
+            >
+              Resume
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" className="size-3.5 shrink-0 -translate-y-px">
+                <path d="M8 2v8m-3-3 3 3 3-3M3 11v3h10v-3" />
+              </svg>
+            </a>
+            <button
+              ref={buttonRef}
+              type="button"
+              aria-expanded={open}
+              aria-controls="site-menu"
+              onClick={() => setOpen((value) => !value)}
+              className="group/menu flex h-[1.875rem] max-desktop:min-h-11 max-desktop:shrink-0 items-center gap-3 border border-ink px-3.5 font-brand text-label font-medium uppercase transition-colors duration-(--duration-base) ease-raster hover:bg-ink hover:text-white aria-expanded:bg-ink aria-expanded:text-white"
+            >
+              Menu
+              <span aria-hidden className="tracking-[0.2em]">
+                [
+                <span className="inline-block transition-transform duration-(--duration-base) ease-raster group-aria-expanded/menu:rotate-45">
+                  +
+                </span>
+                ]
               </span>
-              ]
-            </span>
-          </button>
+            </button>
+          </div>
         </div>
       </header>
 

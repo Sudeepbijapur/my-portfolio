@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 /** Scroll speed seen in the reference recording (an estimate). */
-const PIXELS_PER_SECOND = 30;
+const PIXELS_PER_SECOND = 50;
 
 /**
  * Endless left-scrolling band (spec v5.1 D, "Ticker"). The children are one
