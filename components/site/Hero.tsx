@@ -40,12 +40,9 @@ export function Hero() {
           </h1>
 
           <div className={styles.support}>
-            <DraftText
-              as="p"
-              copy={hero.lead}
-              className={styles.lead}
-              {...reveal(0.48)}
-            />
+            <p className={styles.lead} {...reveal(0.48)}>
+              <DraftText copy={hero.lead} className={styles.leadCopy} />
+            </p>
 
             <div className={styles.actions} {...reveal(0.6)}>
               <ButtonLink href={hero.primaryCta.href} data-hero-cta="primary">

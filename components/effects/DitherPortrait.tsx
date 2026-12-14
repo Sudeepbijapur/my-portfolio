@@ -172,7 +172,7 @@ export function DitherPortrait({ caption, modeLabels, modeNames, className }: Di
           </svg>
         </span>
 
-        <span aria-hidden className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2">
+        <span aria-hidden className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2 max-[30rem]:flex-col max-[30rem]:items-start">
           <Tag variant="boxed" className="border-0">{caption}</Tag>
           <Tag variant="ink">
             <span className="size-1.5 bg-white/40" />

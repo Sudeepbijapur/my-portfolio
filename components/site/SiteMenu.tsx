@@ -82,7 +82,7 @@ export function SiteMenu({ brand, links }: SiteMenuProps) {
           if (open && event.target instanceof Element && event.target.closest("a")) setOpen(false);
         }}
       >
-        <div className="flex h-(--topbar-height) items-center justify-between px-(--gutter)">
+        <div className="flex h-(--topbar-height) items-center justify-between px-(--gutter) max-desktop:gap-3">
           {brand}
           <button
             ref={buttonRef}
@@ -90,7 +90,7 @@ export function SiteMenu({ brand, links }: SiteMenuProps) {
             aria-expanded={open}
             aria-controls="site-menu"
             onClick={() => setOpen((value) => !value)}
-            className="group/menu flex h-[1.875rem] items-center gap-3 border border-ink px-3.5 font-brand text-label font-medium uppercase transition-colors duration-(--duration-base) ease-raster hover:bg-ink hover:text-white aria-expanded:bg-ink aria-expanded:text-white"
+            className="group/menu flex h-[1.875rem] max-desktop:min-h-11 max-desktop:shrink-0 items-center gap-3 border border-ink px-3.5 font-brand text-label font-medium uppercase transition-colors duration-(--duration-base) ease-raster hover:bg-ink hover:text-white aria-expanded:bg-ink aria-expanded:text-white"
           >
             Menu
             <span aria-hidden className="tracking-[0.2em]">
@@ -108,9 +108,9 @@ export function SiteMenu({ brand, links }: SiteMenuProps) {
         id="site-menu"
         aria-label="Sections"
         data-open={open || undefined}
-        className="invisible fixed inset-x-0 top-(--topbar-height) bottom-0 z-30 overflow-y-auto bg-paper opacity-0 transition-[opacity,visibility] duration-(--duration-base) ease-raster data-open:visible data-open:opacity-100"
+        className="invisible fixed inset-x-0 top-(--topbar-height) bottom-0 z-30 overflow-y-auto max-desktop:overscroll-contain bg-paper opacity-0 transition-[opacity,visibility] duration-(--duration-base) ease-raster data-open:visible data-open:opacity-100"
       >
-        <ol className="border-t border-ink px-(--gutter) pt-6 pb-10 tablet:pt-10">
+        <ol className="border-t border-ink px-(--gutter) pt-6 pb-10 max-desktop:pb-[max(2.5rem,env(safe-area-inset-bottom))] tablet:pt-10">
           {links.map((link, i) => (
             <li key={link.href} className="border-b border-ink">
               <a
@@ -121,7 +121,7 @@ export function SiteMenu({ brand, links }: SiteMenuProps) {
                 <span className="w-8 shrink-0 font-brand text-label text-ink/70">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="flex-1 font-display text-[clamp(2rem,6vw,var(--text-title))] leading-(--text-title--line-height) font-medium tracking-(--text-title--letter-spacing) transition-colors duration-(--duration-fast) ease-raster group-hover/link:text-accent">
+                <span className="min-w-0 flex-1 font-display text-[clamp(2rem,6vw,var(--text-title))] leading-(--text-title--line-height) font-medium tracking-(--text-title--letter-spacing) transition-colors duration-(--duration-fast) ease-raster group-hover/link:text-accent">
                   {link.label}
                 </span>
                 <span

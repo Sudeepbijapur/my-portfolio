@@ -1,9 +1,12 @@
-import { bayerThreshold, CELL, clamp01 } from "./bayer";
+import { bayerThreshold, clamp01 } from "./bayer";
+
+/** Hero-only raster size; other portfolio effects retain their existing grid. */
+export const HERO_PIXEL_SIZE = 3;
 
 /*
  * Hero field (spec v5.1 D): a dotted 3D torus centred at 72% of the width,
  * over a sparse wave field that fades in from 42% of the width (narrower
- * screens and phones adjust both; see layout()), in 4px
+ * screens and phones adjust both; see layout()), in 3px
  * cells with a 4×4 Bayer threshold. Dots come in two tones: torus points
  * facing the viewer are black, everything else gray. Around the pointer
  * there is a small square patch of dots and a ripple (radius 0.16 of the
@@ -13,6 +16,8 @@ import { bayerThreshold, CELL, clamp01 } from "./bayer";
  * (pixelated) scaling, so a frame is a few thousand torus points and one
  * pass over about 58k cells at desktop size, whatever the pixel ratio.
  */
+
+export type HeroClickRipple = { x: number; y: number; progress: number };
 
 export type HeroFieldState = {
   /** Seconds of animation time. */
@@ -28,15 +33,16 @@ export type HeroFieldState = {
   ripple: number;
   /** Cobalt flash progress, 0–1: dots turn white as it rises. */
   flash: number;
+  /** Expanding blue dotted rings from background clicks; at most four. */
+  clickRipples?: readonly HeroClickRipple[];
   /** Dither the bottom edge into solid black (above the ticker). */
   edge: boolean;
   /**
-   * Below the desktop breakpoint (1200px): a large background torus on the
-   * right, behind the content, shading from gray behind the text to black on
-   * the right, over a lighter wave field (closer to the reference at these sizes).
+   * Below desktop: an oversized background torus, anchored to the right
+   * behind the copy, retaining the lighter narrow-screen wave field.
    */
   narrow: boolean;
-  /** Phones (below 810px), where the text spans the full width: the black starts further right. */
+  /** Below 810px the ambient wave field starts further to the right. */
   phone: boolean;
   /** Where the hero text ends on the right, in CSS pixels from the stage's left (0 when unknown). */
   textRight: number;
@@ -51,13 +57,6 @@ const REACH = 1.4;
  * then shrink it so the overlap stays the same.
  */
 const TEXT_OVERLAP = 0.3;
-/** Narrow screens: torus base radius as a share of the field's width, capped by a share of its height. */
-const NARROW_SIZE = 0.36;
-const NARROW_SIZE_MAX_HEIGHT = 0.44;
-/** Narrow screens: share of the torus's reach inside the field from the right edge (the rest is clipped). */
-const NARROW_INSET = 0.62;
-/** Narrow screens: torus centre as a share of the field's height. */
-const NARROW_CENTER_Y = 0.52;
 
 type TorusLayout = { cx: number; cy: number; base: number; step: number };
 
@@ -78,6 +77,7 @@ const INK: Rgb = [0x11, 0x11, 0x11];
 const GRAY: Rgb = [0x8a, 0x8a, 0x8e];
 const WHITE: Rgb = [0xff, 0xff, 0xff];
 const PALE: Rgb = [0xdc, 0xe4, 0xff];
+const ACCENT: Rgb = [0x00, 0x47, 0xff];
 
 type Rgb = [number, number, number];
 
@@ -93,6 +93,52 @@ const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [
   Math.round(a[1] + (b[1] - a[1]) * t),
   Math.round(a[2] + (b[2] - a[2]) * t),
 ];
+
+/** Paint only each ripple's bounded annulus, reusing the field's Bayer grid. */
+export function paintHeroClickRipples(
+  pixels: Uint32Array,
+  thresholds: Float32Array,
+  cols: number,
+  rows: number,
+  edgeTop: number,
+  state: HeroFieldState,
+) {
+  const ripples = state.clickRipples;
+  if (!ripples?.length) return;
+  const cellScale = Math.min(cols, rows);
+  const band = cellScale * 0.055;
+  const accent = pack(mixRgb(ACCENT, WHITE, state.flash));
+  for (const ripple of ripples) {
+    if (ripple.progress < 0 || ripple.progress >= 1) continue;
+    const cx = ripple.x * cols;
+    const cy = ripple.y * rows;
+    const radius = ripple.progress * 0.55 * cellScale;
+    const outer = radius + band;
+    const outerSquared = outer * outer;
+    const innerSquared = Math.max(0, radius - band) ** 2;
+    const top = Math.max(0, Math.ceil(cy - outer));
+    const bottom = Math.min(rows - 1, Math.floor(cy + outer), Math.ceil(edgeTop) - 1);
+    for (let r = top; r <= bottom; r++) {
+      const dySquared = (r - cy) * (r - cy);
+      const reach = Math.sqrt(Math.max(0, outerSquared - dySquared));
+      const left = Math.max(0, Math.ceil(cx - reach));
+      const right = Math.min(cols - 1, Math.floor(cx + reach));
+      const hole = Math.sqrt(Math.max(0, innerSquared - dySquared));
+      const holeLeft = Math.floor(cx - hole);
+      const holeRight = Math.ceil(cx + hole);
+      // Visit alternating dots in the annulus; jump over its empty center.
+      for (let c = left + ((left + r) & 1); c <= right; c += 2) {
+        if (c > holeLeft && c < holeRight) c = holeRight + ((holeRight + r) & 1);
+        if (c > right) break;
+        const distanceSquared = (c - cx) * (c - cx) + dySquared;
+        if (distanceSquared < innerSquared || distanceSquared > outerSquared) continue;
+        const strength = (1 - Math.abs(Math.sqrt(distanceSquared) - radius) / band) * (1 - ripple.progress * 0.75);
+        const index = r * cols + c;
+        if (strength > 0.26 && strength * 0.45 > thresholds[index]) pixels[index] = accent;
+      }
+    }
+  }
+}
 
 // Angle tables for the torus.
 const COS_U = Float32Array.from({ length: U_STEPS }, (_, i) => Math.cos((i / U_STEPS) * Math.PI * 2));
@@ -111,15 +157,17 @@ export class HeroFieldRenderer {
   private readonly columnDensity: Float64Array;
   private readonly columnSin: Float64Array;
   private readonly columnCos: Float64Array;
+  private readonly ringDensity: Float32Array;
+  private readonly ringInk: Float32Array;
 
   constructor(canvas: HTMLCanvasElement, width: number, height: number) {
-    this.cols = Math.max(1, Math.ceil(width / CELL));
-    this.rows = Math.max(1, Math.ceil(height / CELL));
+    this.cols = Math.max(1, Math.ceil(width / HERO_PIXEL_SIZE));
+    this.rows = Math.max(1, Math.ceil(height / HERO_PIXEL_SIZE));
     canvas.width = this.cols;
     canvas.height = this.rows;
     // Whole cells in CSS pixels, so pixelated scaling lands on whole device pixels.
-    canvas.style.width = `${this.cols * CELL}px`;
-    canvas.style.height = `${this.rows * CELL}px`;
+    canvas.style.width = `${this.cols * HERO_PIXEL_SIZE}px`;
+    canvas.style.height = `${this.rows * HERO_PIXEL_SIZE}px`;
     this.ctx = canvas.getContext("2d");
     this.tones = new Uint8Array(this.cols * this.rows);
     this.image = new ImageData(this.cols, this.rows);
@@ -128,6 +176,8 @@ export class HeroFieldRenderer {
     this.columnDensity = new Float64Array(this.cols);
     this.columnSin = new Float64Array(this.cols);
     this.columnCos = new Float64Array(this.cols);
+    this.ringDensity = new Float32Array(this.cols);
+    this.ringInk = new Float32Array(this.cols);
     for (let r = 0; r < this.rows; r++)
       for (let c = 0; c < this.cols; c++) this.thresholds[r * this.cols + c] = bayerThreshold(c, r);
   }
@@ -135,8 +185,8 @@ export class HeroFieldRenderer {
   render(s: HeroFieldState) {
     if (!this.ctx) return;
     const { cols, rows, tones, thresholds } = this;
-    const width = cols * CELL;
-    const height = rows * CELL;
+    const width = cols * HERO_PIXEL_SIZE;
+    const height = rows * HERO_PIXEL_SIZE;
     const t = s.time;
     tones.fill(TONE_NONE);
 
@@ -157,22 +207,25 @@ export class HeroFieldRenderer {
     // trigonometry for every cell. sin(a + b) preserves the same wave field.
     const { columnDensity, columnSin, columnCos } = this;
     for (let c = 0; c < cols; c++) {
-      const x = (c + 0.5) * CELL;
+      const x = (c + 0.5) * HERO_PIXEL_SIZE;
       columnDensity[c] = smooth(fadeStart, fadeEnd, x) * density;
       const phase = x * 0.01 + t * 0.55;
       columnSin[c] = Math.sin(phase);
       columnCos[c] = Math.cos(phase);
+      // Apply the lighter text-facing treatment at desktop sizes as well.
+      this.ringDensity[c] = 0.16 + 0.84 * smooth(width * 0.18, width * 0.95, x);
+      this.ringInk[c] = smooth(width * (s.phone ? 0.84 : 0.56), width * (s.phone ? 1.04 : 0.92), x);
     }
 
     for (let r = 0; r < rows; r++) {
-      const y = (r + 0.5) * CELL;
+      const y = (r + 0.5) * HERO_PIXEL_SIZE;
       const rowWave = 1.6 * Math.sin(y * 0.008 - t * 0.35);
       const rowSin = Math.sin(rowWave);
       const rowCos = Math.cos(rowWave);
       const edgeRamp = s.edge && y > edgeTop ? Math.pow((y - edgeTop) / EDGE_HEIGHT, 1.3) : 0;
       for (let c = 0; c < cols; c++) {
         const i = r * cols + c;
-        const x = (c + 0.5) * CELL;
+        const x = (c + 0.5) * HERO_PIXEL_SIZE;
         const threshold = thresholds[i];
 
         if (edgeRamp > threshold) {
@@ -190,7 +243,7 @@ export class HeroFieldRenderer {
         const dx = x - px;
         const dy = y - py;
         if (s.ripple > 0.01 && Math.abs(dx) < rippleRadius && Math.abs(dy) < rippleRadius) {
-          const dist = Math.hypot(dx, dy);
+          const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < rippleRadius) {
             const falloff = 1 - dist / rippleRadius;
             d += s.ripple * 0.12 * falloff * falloff * (0.5 + 0.5 * Math.sin(dist * 0.09 - t * 7));
@@ -203,7 +256,7 @@ export class HeroFieldRenderer {
     }
 
     this.drawTorus(s, width, height, px, py, rippleRadius);
-    this.paint(s.flash);
+    this.paint(s);
   }
 
   /**
@@ -212,16 +265,17 @@ export class HeroFieldRenderer {
    * screens keep that unless it would reach further into the headline than
    * the wide layout does; then it moves right, and if it would leave the
    * field, it shrinks to fit between the text and the right edge. Below the
-   * desktop breakpoint: a large background torus on the right, a little
-   * below the middle, running past the right edge (and with the scroll
-   * growth, the bottom), where the field clips it. It never adds height.
+   * desktop breakpoint: a large background torus bleeds past the right edge,
+   * keeping the same depth and scale relationship with the editorial copy.
    */
   private layout(s: HeroFieldState, width: number, height: number): TorusLayout {
     if (s.narrow) {
-      const base = Math.min(width * NARROW_SIZE, height * NARROW_SIZE_MAX_HEIGHT);
+      // Use the same oversized, edge-bleeding composition as the desktop.
+      // Pixel coverage, rather than an opaque text backplate, protects copy.
+      const base = Math.min(width * (s.phone ? 0.48 : 0.36), height * 0.44);
       return {
-        cx: width - NARROW_INSET * base * REACH,
-        cy: NARROW_CENTER_Y * height,
+        cx: width * (s.phone ? 0.8 : 0.76),
+        cy: height * 0.52,
         base,
         step: base < 170 ? 2 : 1,
       };
@@ -244,14 +298,10 @@ export class HeroFieldRenderer {
   }
 
   private drawTorus(s: HeroFieldState, width: number, height: number, px: number, py: number, rippleRadius: number) {
-    const { cols, rows, tones, thresholds } = this;
+    const { cols, rows, tones, thresholds, ringDensity, ringInk } = this;
     const { cx, cy, base, step } = this.layout(s, width, height);
-    // Narrow screens: a light-to-dark gradient from left to right, dithered.
-    // Front points turn from gray to black across [inkFrom, inkTo]; gray points
-    // thin out toward the left, where the text is, keeping about a third there.
-    const inkFrom = (s.phone ? 0.8 : 0.55) * width;
-    const inkTo = (s.phone ? 1.05 : 0.85) * width;
-    const grayFrom = (s.phone ? 0.3 : 0.25) * width;
+    // Geometry and motion stay unchanged; only responsive Bayer coverage
+    // and the front-facing ink threshold vary across the field.
     const major = base * s.scale;
     const minor = base * 0.3 * s.scale;
     const focal = base * 4;
@@ -291,7 +341,7 @@ export class HeroFieldRenderer {
         const dx = sx - px;
         const dy = sy - py;
         if (s.ripple > 0.01 && Math.abs(dx) < rippleRadius && Math.abs(dy) < rippleRadius) {
-          const dist = Math.hypot(dx, dy) || 1;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
           if (dist < rippleRadius) {
             const push = s.ripple * 6 * (1 - dist / rippleRadius) * Math.sin(dist * 0.09 - s.time * 7);
             sx += (dx / dist) * push;
@@ -299,22 +349,22 @@ export class HeroFieldRenderer {
           }
         }
 
-        const c = Math.floor(sx / CELL);
-        const r = Math.floor(sy / CELL);
+        const c = Math.floor(sx / HERO_PIXEL_SIZE);
+        const r = Math.floor(sy / HERO_PIXEL_SIZE);
         if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
         const k = r * cols + c;
         if (tones[k] === TONE_EDGE) continue;
         // Facing the viewer (normal pointing toward negative z) is black; the far side gray.
-        // Narrow screens keep it light behind the text, shading to black on the right.
-        if (s.narrow && 0.35 + 0.65 * smooth(grayFrom, inkTo, sx) < thresholds[k]) continue;
-        const front = nz < -0.15 && (!s.narrow || smooth(inkFrom, inkTo, sx) > thresholds[k]);
+        if (ringDensity[c] < thresholds[k]) continue;
+        const front = nz < -0.15 && ringInk[c] > thresholds[k];
         const tone = front ? TONE_INK : TONE_GRAY;
         if (tone > tones[k]) tones[k] = tone;
       }
     }
   }
 
-  private paint(flash: number) {
+  private paint(state: HeroFieldState) {
+    const flash = state.flash;
     const palette = [
       0, // transparent: the hero background shows through
       pack(mixRgb(GRAY, PALE, flash)),
@@ -323,6 +373,8 @@ export class HeroFieldRenderer {
     ];
     const { tones, pixels } = this;
     for (let i = 0; i < tones.length; i++) pixels[i] = palette[tones[i]];
+    paintHeroClickRipples(pixels, this.thresholds, this.cols, this.rows,
+      state.edge ? this.rows - EDGE_HEIGHT / HERO_PIXEL_SIZE : this.rows, state);
     this.ctx?.putImageData(this.image, 0, 0);
   }
 }

@@ -13,9 +13,9 @@ export function TopBar() {
     <SiteMenu
       links={links}
       brand={
-        <a href="#top" className="flex items-center gap-3">
-          <span aria-hidden className="size-2 bg-accent" />
-          <span className="font-brand text-[0.9375rem] font-bold tracking-[-0.005em] uppercase">
+        <a href="#top" className="flex min-w-0 items-center gap-3 max-[24rem]:gap-2">
+          <span aria-hidden className="size-2 shrink-0 bg-accent" />
+          <span className="font-brand text-[0.9375rem] font-bold max-[24rem]:text-[0.8125rem] tracking-[-0.005em] uppercase">
             {person.name}
           </span>
           <span className="hidden font-brand text-label text-muted uppercase tablet:inline">

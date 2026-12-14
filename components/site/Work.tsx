@@ -46,14 +46,14 @@ function WorkCard({ project }: { project: Project }) {
 
       <div className="flex flex-1 flex-col p-6">
         {/* Phones: the timeline sits above the title, so the title gets the full card width. */}
-        <div className="flex flex-col-reverse gap-2 tablet:flex-row tablet:items-baseline tablet:justify-between tablet:gap-6">
+        <div className="flex flex-col-reverse gap-2 desktop:flex-row desktop:items-baseline desktop:justify-between desktop:gap-6">
           <h3 className="text-heading">{project.title}</h3>
           <span className="shrink-0 font-brand text-label text-ink/75 uppercase">{project.timeline}</span>
         </div>
         <DraftText as="p" copy={project.summary} className="mt-3 text-card text-muted" />
 
         <div className="mt-auto pt-3">
-          <div className="flex min-h-[2.125rem] items-center justify-between gap-4 border-t border-hairline pt-4">
+          <div className="flex min-h-[2.125rem] max-desktop:flex-wrap items-center justify-between gap-4 border-t border-hairline pt-4">
             {showCategory ? (
               <DraftText copy={project.category} className="font-brand text-label text-muted uppercase" />
             ) : (

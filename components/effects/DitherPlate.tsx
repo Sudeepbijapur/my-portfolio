@@ -187,7 +187,7 @@ export function DitherPlate({ photo, title, className, children }: DitherPlatePr
         type="button"
         aria-pressed={full}
         onClick={toggle}
-        className="absolute right-3.5 bottom-3.5 inline-flex cursor-pointer items-center border border-ink bg-white px-2.5 py-1.5 font-display text-micro font-semibold text-ink uppercase transition-colors duration-(--duration-fast) ease-raster hover:bg-ink hover:text-white aria-pressed:bg-ink aria-pressed:text-white"
+        className="absolute right-3.5 bottom-3.5 inline-flex max-desktop:min-h-11 cursor-pointer items-center border border-ink bg-white px-2.5 py-1.5 font-display text-micro font-semibold text-ink uppercase transition-colors duration-(--duration-fast) ease-raster hover:bg-ink hover:text-white aria-pressed:bg-ink aria-pressed:text-white"
       >
         Full 1-Bit<span className="sr-only">: {title}</span>
       </button>

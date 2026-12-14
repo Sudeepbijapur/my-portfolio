@@ -28,7 +28,7 @@ export const hero = {
     "I'm Sudeep, a software engineer designing, developing, and deploying production applications across backend and full-stack environments.",
   ),
   primaryCta: { label: "View Work ↓", href: "#work" },
-  secondaryCta: { label: "Get in Touch →", href: "#contact" },
+  secondaryCta: { label: "Say Hello →", href: "#contact" },
   /** Skills from the resume, one run of the loop. Labels must be unique (they're used as keys). */
   ticker: [
     approved("Python"),

@@ -54,8 +54,8 @@ export function Contact() {
                         {link.index}. {link.label}
                       </span>
                       {/* Hover and focus: cobalt border with a soft cobalt ring, like the reference's focused fields. */}
-                      <span className="mt-2 flex h-11 items-center justify-between gap-4 border border-ink px-3 text-small text-ink transition-[border-color,box-shadow] duration-(--duration-fast) ease-raster group-hover/row:border-accent group-hover/row:shadow-[0_0_0_3px_rgb(0_71_255/0.15)] group-focus-visible/row:border-accent group-focus-visible/row:shadow-[0_0_0_3px_rgb(0_71_255/0.35)]">
-                        <span className="truncate">{link.value}</span>
+                      <span className="mt-2 flex min-h-11 desktop:h-11 max-desktop:py-2 items-center justify-between gap-4 border border-ink px-3 text-small text-ink transition-[border-color,box-shadow] duration-(--duration-fast) ease-raster group-hover/row:border-accent group-hover/row:shadow-[0_0_0_3px_rgb(0_71_255/0.15)] group-focus-visible/row:border-accent group-focus-visible/row:shadow-[0_0_0_3px_rgb(0_71_255/0.35)]">
+                        <span className="min-w-0 max-desktop:[overflow-wrap:anywhere] desktop:truncate">{link.value}</span>
                         <span
                           aria-hidden
                           className="transition-[translate,color] duration-(--duration-fast) ease-raster group-hover/row:translate-x-1 group-hover/row:text-accent group-focus-visible/row:translate-x-1 group-focus-visible/row:text-accent"

@@ -288,10 +288,9 @@
 }
 
 /*
- * Hero cobalt flash (spec v5.1 D, seen in the recording): click or Enter
- * turns the hero cobalt with white text and dots and swaps the button
- * fills. HeroField sets data-flash for the build and hold (0.25s in), then
- * data-flash-fade while it returns over 0.5s, passing through a pale blue.
+ * Say Hello's hover / keyboard focus turns the hero cobalt with white text
+ * and dots and swaps the button fills. HeroField sets data-flash while
+ * active (0.25s in), then data-flash-fade while it returns over 0.5s.
  * These rules sit outside the cascade layers so they override utilities.
  */
 [data-hero-stage] {
