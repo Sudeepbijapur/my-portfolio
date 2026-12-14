@@ -47,6 +47,7 @@ function measureTextRight(stage: HTMLElement) {
       // Text nodes only: a range over an element also returns its child elements' full-width boxes.
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.parentElement?.closest(".sr-only")) continue;
         range.selectNodeContents(node);
         for (const rect of range.getClientRects()) if (rect.width > 0) right = Math.max(right, rect.right - left);
       }
@@ -86,6 +87,8 @@ export function HeroField({ edge, children }: HeroFieldProps) {
 
   // Interaction state lives in refs: it changes every frame and never needs a re-render.
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  const cursorDirty = useRef(false);
+  const animation = useRef({ time: 0, scale: 1 });
   const ripple = useRef(0);
   const rotation = useRef({ x: BASE_TILT, y: 0.6, vx: 0, vy: 0 });
   const drag = useRef({ active: false, id: -1, lastX: 0, lastY: 0, startX: 0, startY: 0, moved: false });
@@ -102,8 +105,8 @@ export function HeroField({ edge, children }: HeroFieldProps) {
     const narrow = window.innerWidth < NARROW_BELOW;
     const phone = window.innerWidth < PHONE_BELOW;
     let textRight = measureTextRight(stageRef.current!);
-    let time = 0;
-    let scale = 1;
+    // Preserve phase and scroll easing when a resize rebuilds the canvas.
+    const motion = animation.current;
 
     const frame = (now: number): HeroFieldState => {
       const flashAge = now - flashStart.current;
@@ -116,10 +119,10 @@ export function HeroField({ edge, children }: HeroFieldProps) {
               ? 1
               : 1 - (flashAge - FLASH_HOLD_END) / (FLASH_END - FLASH_HOLD_END);
       return {
-        time,
+        time: motion.time,
         rotX: rotation.current.x,
         rotY: rotation.current.y,
-        scale,
+        scale: motion.scale,
         pointer: pointer.current,
         ripple: ripple.current,
         flash,
@@ -150,11 +153,12 @@ export function HeroField({ edge, children }: HeroFieldProps) {
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
+      if (cancelled || document.hidden) return;
       raf = requestAnimationFrame(tick);
       const dt = Math.min(64, now - last) / 1000;
       last = now;
       const steps = dt * 60;
-      time += dt;
+      motion.time += dt;
 
       const rot = rotation.current;
       if (!drag.current.active) {
@@ -170,16 +174,32 @@ export function HeroField({ edge, children }: HeroFieldProps) {
 
       // Grow with scroll: 0 at the top of the page, full once the hero has scrolled away.
       const progress = Math.min(1, Math.max(0, window.scrollY / size.height));
-      scale += (1 + SCROLL_GROWTH * progress - scale) * (1 - Math.pow(0.85, steps));
+      motion.scale += (1 + SCROLL_GROWTH * progress - motion.scale) * (1 - Math.pow(0.85, steps));
 
       ripple.current = pointer.current ? Math.min(1, ripple.current + dt * 3) : ripple.current * Math.pow(0.9, steps);
+
+      // Coalesce crosshair writes to the display cadence, even with a high-rate mouse.
+      if (cursorDirty.current && pointer.current && crossRef.current) {
+        const point = pointer.current;
+        crossRef.current.style.transform = `translate(${point.x}px, ${point.y}px)`;
+        cursorDirty.current = false;
+      }
 
       renderer.render(frame(now));
       markReady();
     };
-    raf = requestAnimationFrame(tick);
+    const onVisibilityChange = () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    if (!document.hidden) raf = requestAnimationFrame(tick);
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       cancelAnimationFrame(raf);
     };
   }, [size, inView, reduced, edge]);
@@ -230,9 +250,9 @@ export function HeroField({ edge, children }: HeroFieldProps) {
     const point = local(event);
     pointer.current = point;
     const stage = stageRef.current!;
-    if (onLink(event.target)) stage.removeAttribute("data-cursor");
-    else stage.setAttribute("data-cursor", "");
-    if (crossRef.current) crossRef.current.style.transform = `translate(${point.x}px, ${point.y}px)`;
+    const showCursor = !onLink(event.target);
+    if (stage.hasAttribute("data-cursor") !== showCursor) stage.toggleAttribute("data-cursor", showCursor);
+    cursorDirty.current = true;
   };
 
   const onPointerLeave = (event: PointerEvent<HTMLDivElement>) => {

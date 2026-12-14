@@ -62,7 +62,7 @@ const NARROW_CENTER_Y = 0.52;
 type TorusLayout = { cx: number; cy: number; base: number; step: number };
 
 /** Height of the dithered edge, in CSS pixels. */
-export const EDGE_HEIGHT = 28;
+export const EDGE_HEIGHT = 44;
 /** Half the size of the square dot patch around the pointer (about 60px across). */
 const PATCH_HALF = 30;
 /** Torus sample points, as in the reference: 76 around the ring, 32 around the tube. */
@@ -108,6 +108,9 @@ export class HeroFieldRenderer {
   private readonly image: ImageData;
   private readonly pixels: Uint32Array;
   private readonly thresholds: Float32Array;
+  private readonly columnDensity: Float64Array;
+  private readonly columnSin: Float64Array;
+  private readonly columnCos: Float64Array;
 
   constructor(canvas: HTMLCanvasElement, width: number, height: number) {
     this.cols = Math.max(1, Math.ceil(width / CELL));
@@ -122,6 +125,9 @@ export class HeroFieldRenderer {
     this.image = new ImageData(this.cols, this.rows);
     this.pixels = new Uint32Array(this.image.data.buffer);
     this.thresholds = new Float32Array(this.cols * this.rows);
+    this.columnDensity = new Float64Array(this.cols);
+    this.columnSin = new Float64Array(this.cols);
+    this.columnCos = new Float64Array(this.cols);
     for (let r = 0; r < this.rows; r++)
       for (let c = 0; c < this.cols; c++) this.thresholds[r * this.cols + c] = bayerThreshold(c, r);
   }
@@ -147,9 +153,22 @@ export class HeroFieldRenderer {
     const py = s.pointer?.y ?? -1e6;
     const edgeTop = height - EDGE_HEIGHT;
 
+    // Separate column and row terms instead of repeating smoothstep and
+    // trigonometry for every cell. sin(a + b) preserves the same wave field.
+    const { columnDensity, columnSin, columnCos } = this;
+    for (let c = 0; c < cols; c++) {
+      const x = (c + 0.5) * CELL;
+      columnDensity[c] = smooth(fadeStart, fadeEnd, x) * density;
+      const phase = x * 0.01 + t * 0.55;
+      columnSin[c] = Math.sin(phase);
+      columnCos[c] = Math.cos(phase);
+    }
+
     for (let r = 0; r < rows; r++) {
       const y = (r + 0.5) * CELL;
       const rowWave = 1.6 * Math.sin(y * 0.008 - t * 0.35);
+      const rowSin = Math.sin(rowWave);
+      const rowCos = Math.cos(rowWave);
       const edgeRamp = s.edge && y > edgeTop ? Math.pow((y - edgeTop) / EDGE_HEIGHT, 1.3) : 0;
       for (let c = 0; c < cols; c++) {
         const i = r * cols + c;
@@ -162,10 +181,10 @@ export class HeroFieldRenderer {
         }
 
         let d = 0;
-        const fade = smooth(fadeStart, fadeEnd, x);
+        const fade = columnDensity[c];
         if (fade > 0) {
-          const wave = 0.5 + 0.5 * Math.sin(x * 0.01 + t * 0.55 + rowWave);
-          d = fade * density * (0.025 + 0.1 * wave * wave);
+          const wave = 0.5 + 0.5 * (columnSin[c] * rowCos + columnCos[c] * rowSin);
+          d = fade * (0.025 + 0.1 * wave * wave);
         }
 
         const dx = x - px;
@@ -174,10 +193,10 @@ export class HeroFieldRenderer {
           const dist = Math.hypot(dx, dy);
           if (dist < rippleRadius) {
             const falloff = 1 - dist / rippleRadius;
-            d += s.ripple * 0.2 * falloff * falloff * (0.5 + 0.5 * Math.sin(dist * 0.09 - t * 7));
+            d += s.ripple * 0.12 * falloff * falloff * (0.5 + 0.5 * Math.sin(dist * 0.09 - t * 7));
           }
         }
-        if (s.pointer && Math.abs(dx) < PATCH_HALF && Math.abs(dy) < PATCH_HALF) d = Math.max(d, 0.3);
+        if (s.pointer && Math.abs(dx) < PATCH_HALF && Math.abs(dy) < PATCH_HALF) d = Math.max(d, 0.16 * s.ripple);
 
         if (d > threshold) tones[i] = TONE_GRAY;
       }
@@ -274,7 +293,7 @@ export class HeroFieldRenderer {
         if (s.ripple > 0.01 && Math.abs(dx) < rippleRadius && Math.abs(dy) < rippleRadius) {
           const dist = Math.hypot(dx, dy) || 1;
           if (dist < rippleRadius) {
-            const push = s.ripple * 10 * (1 - dist / rippleRadius) * Math.sin(dist * 0.09 - s.time * 7);
+            const push = s.ripple * 6 * (1 - dist / rippleRadius) * Math.sin(dist * 0.09 - s.time * 7);
             sx += (dx / dist) * push;
             sy += (dy / dist) * push;
           }

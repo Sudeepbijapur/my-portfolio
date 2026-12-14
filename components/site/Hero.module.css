@@ -1,0 +1,85 @@
+/* Hero-only composition; shared typography, color and motion tokens stay intact. */
+.hero { isolation: isolate; }
+.content {
+  position: relative;
+  pointer-events: none;
+  padding: clamp(5.5rem, 9vw, 8rem) var(--gutter) 3rem;
+}
+.headline {
+  position: relative;
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(2.25rem, 5.9vw, 6.5rem);
+  line-height: 1.025;
+  letter-spacing: -0.055em;
+}
+.line { display: block; }
+.support { margin-top: clamp(2rem, 3.5vw, 3.5rem); }
+.lead {
+  max-width: 30rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  letter-spacing: -0.015em;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.actions a {
+  position: relative;
+  pointer-events: auto;
+  min-height: 3.25rem;
+  height: auto;
+  padding: 1rem 1.375rem;
+  letter-spacing: 0.045em;
+  transition: color 320ms var(--ease-raster), background-color 320ms var(--ease-raster), border-color 320ms var(--ease-raster), transform 320ms var(--ease-raster);
+}
+.actions a span { transition-duration: 420ms; }
+.actions a:focus-visible { outline-color: var(--color-ink); outline-offset: 5px; }
+.actions a:active { transform: translateY(1px); }
+.bottomRule { display: block; height: 1px; margin-top: 3rem; background: var(--color-hairline); }
+.frame { position: absolute; inset: 2rem var(--gutter) 3rem; pointer-events: none; }
+.topRule { position: absolute; inset: 0 0 auto; height: 1px; background: var(--color-hairline); }
+.sideRule { display: none; }
+.registration { position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; color: var(--color-ink); }
+.registration::before, .registration::after { content: ""; position: absolute; background: currentColor; }
+.registration::before { width: 9px; height: 1px; top: 4px; }
+.registration::after { width: 1px; height: 9px; left: 4px; }
+.edge { height: 2.75rem; }
+.ticker { position: relative; border-bottom: 1px solid var(--color-ink); }
+/* A quiet paper ledge gives the next section a clear entry after the dense band. */
+.hero::after { content: ""; display: block; height: clamp(0.75rem, 1.5vw, 1.5rem); background: var(--color-paper); border-bottom: 1px solid var(--color-hairline); }
+@media (hover: hover) and (pointer: fine) {
+  .actions a:hover { transform: translateY(-2px); }
+}
+@media (width >= 50.625rem) {
+  .content { padding-bottom: 3.5rem; }
+  .lead { font-size: 1.125rem; }
+  .bottomRule { width: 30rem; }
+}
+@media (width >= 75rem) {
+  .content { min-height: 46rem; padding-top: clamp(6.5rem, 8.5vw, 9rem); padding-bottom: 5rem; }
+  .headline { font-size: clamp(4.5rem, 5.9vw, 6.5rem); }
+  .support { padding-left: 1.5rem; border-left: 1px solid var(--color-hairline); }
+  .lead { max-width: 29rem; }
+  .sideRule { display: block; position: absolute; right: 0; top: 0; bottom: 0; width: 1px; background: var(--color-hairline); }
+  .bottomRule { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 1.5rem; width: auto; margin: 0; }
+}
+/* More legible word cadence, using the existing observer and fail-safe. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .headline :global(.reveal-word) {
+    translate: 0 0.65em;
+    transition-duration: 780ms;
+    transition-delay: calc(var(--reveal-delay, 0s) + var(--word, 0) * 55ms);
+  }
+  .headline [data-revealed] :global(.reveal-word) { translate: 0 0; }
+  .support [data-reveal="block"] { transition-duration: 700ms; }
+  /* Keyboard focus never waits for an entrance animation. */
+  .actions:focus-within { opacity: 1; translate: 0 0; transition-delay: 0s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .actions a:is(:hover, :active) { transform: none; }
+}
+@media (width < 24rem) {
+  .actions { gap: 0.625rem; }
+  .actions a { padding-inline: 0.875rem; font-size: 0.6875rem; }
+}

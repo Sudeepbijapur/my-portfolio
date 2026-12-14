@@ -4,78 +4,67 @@ import { reveal, revealDelay } from "@/lib/reveal";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Ticker } from "@/components/ui/Ticker";
 import { HeroField } from "@/components/effects/HeroField";
+import styles from "./Hero.module.css";
 
-/**
- * Hero (spec v5.1 B2–B4): surface background, H1, lead, two square
- * buttons, the interactive 1-bit field (HeroField) with its dithered edge
- * into the left-scrolling ticker. The heading reveals word by word on load.
- */
+/** Editorial hero; copy and accessible word reveals remain server rendered. */
 export function Hero() {
   const headline = hero.headline.filter(isVisible);
   const ticker = hero.ticker.filter(isVisible);
 
   return (
-    <section id="top" aria-labelledby="hero-heading" className="relative overflow-hidden bg-surface">
+    <section id="top" aria-labelledby="hero-heading" className={`${styles.hero} relative overflow-hidden bg-surface`}>
       <HeroField edge={ticker.length > 0}>
-        {/* Thin vertical rule on the right gutter, seen in the recording. */}
-        <span
-          aria-hidden
-          data-hero-rule=""
-          className="absolute top-11 right-(--gutter) bottom-0 hidden w-px bg-ink desktop:block"
-        />
+        <div aria-hidden className={styles.frame}>
+          <span data-hero-rule="" className={styles.topRule} />
+          <span data-hero-rule="" className={styles.sideRule} />
+          <span className={styles.registration} />
+        </div>
 
-        {/*
-          Desktop height is about 730px plus the ticker, measured from the recording.
-          Below desktop, sizes follow the reference's tablet and phone layouts (heading 60px / 42px, lead
-          17px / 16px, at most 500px wide), with a rule under the buttons; the rule comes out of the bottom
-          padding, so the height is unchanged. The field's torus sits behind the content and adds no height.
-        */}
-        <div className="relative flex flex-col px-(--gutter) pt-12 pb-16 tablet:pb-12 desktop:min-h-[45.5rem] desktop:pt-[3.25rem] desktop:pb-20">
-          {/* No eyebrow: the name and role are in the top bar. The top margin adds the eyebrow's 15px line, so the headline stays where it was. */}
-          <h1 id="hero-heading" className="mt-[3.4375rem] text-[2.625rem] leading-(--text-display--line-height) tracking-(--text-display--letter-spacing) tablet:mt-[4.4375rem] tablet:text-[3.75rem] desktop:text-display">
+        <div className={styles.content}>
+          <h1 id="hero-heading" className={styles.headline}>
             {headline.length > 0 ? (
               headline.map((line, i) => (
                 <DraftText
                   key={line.text}
                   copy={line}
                   words={headline.slice(0, i).reduce((n, prev) => n + wordCount(prev), 0)}
-                  className="block"
-                  {...revealDelay(0.1)}
+                  className={styles.line}
+                  {...revealDelay(0.12)}
                 />
               ))
             ) : (
-              <span data-reveal="words" className="block" {...revealDelay(0.1)}>
+              <span data-reveal="words" className={styles.line} {...revealDelay(0.12)}>
                 <RevealWords text={person.name} />
               </span>
             )}
           </h1>
 
-          <DraftText
-            as="p"
-            copy={hero.lead}
-            className="mt-8 max-w-[31.25rem] text-[1rem]/[1.55] tracking-[-0.012em] text-ink/85 tablet:text-[1.0625rem] desktop:mt-12 desktop:max-w-[28rem] desktop:text-lead"
-            {...reveal(0.35)}
-          />
+          <div className={styles.support}>
+            <DraftText
+              as="p"
+              copy={hero.lead}
+              className={styles.lead}
+              {...reveal(0.48)}
+            />
 
-          <div className="mt-8 flex flex-wrap gap-2.5" {...reveal(0.45)}>
-            <ButtonLink href={hero.primaryCta.href} data-hero-cta="primary">
-              {hero.primaryCta.label}
-            </ButtonLink>
-            <ButtonLink href={hero.secondaryCta.href} variant="secondary" data-hero-cta="secondary">
-              {hero.secondaryCta.label}
-            </ButtonLink>
+            <div className={styles.actions} {...reveal(0.6)}>
+              <ButtonLink href={hero.primaryCta.href} data-hero-cta="primary">
+                {hero.primaryCta.label}
+              </ButtonLink>
+              <ButtonLink href={hero.secondaryCta.href} variant="secondary" data-hero-cta="secondary">
+                {hero.secondaryCta.label}
+              </ButtonLink>
+            </div>
           </div>
-
-          {/* Below desktop: a rule under the buttons, as in the reference (it turns white in the flash). */}
-          <span aria-hidden data-hero-rule="" className="mt-3 h-px bg-ink tablet:mt-8 desktop:hidden" {...reveal(0.5)} />
+          <span aria-hidden data-hero-rule="" className={styles.bottomRule} {...reveal(0.68)} />
         </div>
 
-        {/* Room for the dithered edge, which the field draws in its bottom 28px. */}
-        {ticker.length > 0 && <div aria-hidden className="h-6" />}
+        {/* Room for the dithered edge, which the field draws in its bottom 44px. */}
+        {ticker.length > 0 && <div aria-hidden className={styles.edge} />}
       </HeroField>
 
       {ticker.length > 0 && (
-        <Ticker className="flex h-12 items-center bg-ink font-brand text-label font-bold whitespace-nowrap text-white uppercase">
+        <Ticker className={`${styles.ticker} flex h-12 items-center bg-ink font-brand text-label font-bold whitespace-nowrap text-white uppercase`}>
           {ticker.map((item) => (
             <li key={item.text} className="flex items-center gap-x-12 pr-12">
               <DraftText copy={item} />
